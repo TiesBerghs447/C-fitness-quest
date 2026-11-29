@@ -586,11 +586,11 @@ release/main.o: ../../main.cpp C:/Qt/6.11.2/mingw_64/include/QtWidgets/QApplicat
 		C:/Qt/6.11.2/mingw_64/include/QtCore/QSizeF \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/QTransform \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/qscreen_platform.h \
-		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qtabwidget.h \
-		../../src/models/Set.h
+		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qtabwidget.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o release\main.o ..\..\main.cpp
 
-release/CardioExercise.o: ../../src/exercises/CardioExercise.cpp ../../src/exercises/CardioExercise.h
+release/CardioExercise.o: ../../src/exercises/CardioExercise.cpp ../../src/exercises/CardioExercise.h \
+		../../src/exercises/Exercise.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o release\CardioExercise.o ..\..\src\exercises\CardioExercise.cpp
 
 release/StrengthExercise.o: ../../src/exercises/StrengthExercise.cpp ../../src/exercises/StrengthExercise.h \
