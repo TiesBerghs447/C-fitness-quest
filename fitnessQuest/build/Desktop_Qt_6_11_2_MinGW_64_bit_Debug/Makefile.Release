@@ -590,7 +590,10 @@ release/main.o: ../../main.cpp C:/Qt/6.11.2/mingw_64/include/QtWidgets/QApplicat
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o release\main.o ..\..\main.cpp
 
 release/CardioExercise.o: ../../src/exercises/CardioExercise.cpp ../../src/exercises/CardioExercise.h \
-		../../src/exercises/Exercise.h
+		../../src/exercises/Exercise.h \
+		../../src/models/ExerciseDefinition.h \
+		../../src/models/Muscle.h \
+		../../src/models/ExerciseCategory.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o release\CardioExercise.o ..\..\src\exercises\CardioExercise.cpp
 
 release/StrengthExercise.o: ../../src/exercises/StrengthExercise.cpp ../../src/exercises/StrengthExercise.h \

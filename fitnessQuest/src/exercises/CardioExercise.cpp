@@ -41,11 +41,19 @@ std::uint8_t CardioExercise::getAvgHeartRate() const
 // Vereiste 5: useful and correct polymorphism (explain why)
 // Cardio rekent calorieën met MET x lichaamsgewicht x duur, kracht op basis van sets.
 // Workout roept calculateCalories aan op elke Exercise, zonder het verschil te kennen.
+// Vereiste 27: useful proven (dynamic) polymorphism
+// Welke versie wordt uitgevoerd wordt pas tijdens het draaien bepaald (virtual), via de
+// Exercise-pointer in Workout. Hier wordt dus de cardio-versie aangeroepen.
 double CardioExercise::calculateCalories(double bodyWeightKg) const
 {
     return definition->getMetValue() * bodyWeightKg * (durationMinutes / 60);
 }
 
+// Vereiste 5: useful and correct polymorphism (explain why)
+// Cardio verdient XP op afstand (20 XP per km) of, zonder afstand, op de duur in minuten.
+// Kracht rekent op volume. Workout vraagt alleen "hoeveel XP?" en elk type antwoordt anders.
+// Vereiste 27: useful proven (dynamic) polymorphism
+// Door virtual wordt tijdens het draaien de versie van het echte type gekozen.
 int CardioExercise::calculateXP(double) const
 {
     if(distanceKm > 0)

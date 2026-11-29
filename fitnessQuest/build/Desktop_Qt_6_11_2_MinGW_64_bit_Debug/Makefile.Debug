@@ -590,7 +590,10 @@ debug/main.o: ../../main.cpp C:/Qt/6.11.2/mingw_64/include/QtWidgets/QApplicatio
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o debug\main.o ..\..\main.cpp
 
 debug/CardioExercise.o: ../../src/exercises/CardioExercise.cpp ../../src/exercises/CardioExercise.h \
-		../../src/exercises/Exercise.h
+		../../src/exercises/Exercise.h \
+		../../src/models/ExerciseDefinition.h \
+		../../src/models/Muscle.h \
+		../../src/models/ExerciseCategory.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o debug\CardioExercise.o ..\..\src\exercises\CardioExercise.cpp
 
 debug/StrengthExercise.o: ../../src/exercises/StrengthExercise.cpp ../../src/exercises/StrengthExercise.h \
