@@ -9,7 +9,8 @@ ExerciseDefinition::ExerciseDefinition()
     bodyweightPercentage(0.0),
     canAddExternalWeight(false),
     description(""),
-    equipment("")
+    equipment(""),
+    metValue(0.0)
 {
 }
 
@@ -20,14 +21,16 @@ ExerciseDefinition::ExerciseDefinition(
     double bodyweightPercentage,
     bool canAddExternalWeight,
     const std::string& equipment,
-    const std::string& description)
+    const std::string& description,
+    double metValue)
     : name(name),
     category(category),
     bodyweightExercise(bodyweightExercise),
     bodyweightPercentage(bodyweightPercentage),
     canAddExternalWeight(canAddExternalWeight),
     description(description),
-    equipment(equipment)
+    equipment(equipment),
+    metValue(metValue)
 {
 }
 
@@ -89,5 +92,10 @@ double ExerciseDefinition::getTotalActivation() const
     }
 
     return total;
+}
+
+double ExerciseDefinition::getMetValue() const
+{
+    return metValue;
 }
 }

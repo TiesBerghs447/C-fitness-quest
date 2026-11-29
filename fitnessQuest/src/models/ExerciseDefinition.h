@@ -29,6 +29,9 @@ private:
 
     std::string equipment;
 
+    double metValue;
+
+
 public:
 
     ExerciseDefinition();
@@ -40,7 +43,8 @@ public:
         double bodyweightPercentage,
         bool canAddExternalWeight,
         const std::string& equipment,
-        const std::string& description
+        const std::string& description,
+        double metValue = 5.0
         );
 
     std::string getName() const;
@@ -65,6 +69,8 @@ public:
     getMuscleActivation() const;
 
     double getTotalActivation() const;
+
+    double getMetValue() const;
 };
 }
 
