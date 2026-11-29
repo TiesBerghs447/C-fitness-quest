@@ -1,4 +1,5 @@
 #include "CardioExercise.h"
+#include "ExerciseDefinition.h"
 
 namespace fq
 {
@@ -35,5 +36,22 @@ double CardioExercise::getDistanceKm() const
 std::uint8_t CardioExercise::getAvgHeartRate() const
 {
     return avgHeartRate;
+}
+
+// Vereiste 5: useful and correct polymorphism (explain why)
+// Cardio rekent calorieën met MET x lichaamsgewicht x duur, kracht op basis van sets.
+// Workout roept calculateCalories aan op elke Exercise, zonder het verschil te kennen.
+double CardioExercise::calculateCalories(double bodyWeightKg) const
+{
+    return definition->getMetValue() * bodyWeightKg * (durationMinutes / 60);
+}
+
+int CardioExercise::calculateXP(double) const
+{
+    if(distanceKm > 0)
+    {
+        return (distanceKm * 20);
+    }
+    return durationMinutes;
 }
 }

@@ -23,6 +23,8 @@ public:
     CardioExercise(std::shared_ptr<const ExerciseDefinition> definition, int durationMinutes);
     double getDistanceKm() const;
     std::uint8_t getAvgHeartRate() const;
+    double calculateCalories(double bodyWeightKg) const override;
+    int calculateXP(double bodyWeightKg) const override;
 };
 
 }
