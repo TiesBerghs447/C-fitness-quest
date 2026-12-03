@@ -5,7 +5,14 @@
 
 namespace fq
 {
-class Set
+
+// Vereiste 53: test-driven development (= written test plan or unit tests)
+// Uitleg: TstSet bevat automatische unit tests (Qt Test) voor de klasse Set:
+// volume, volume met lichaamsgewicht, Epley 1RM en de uitzondering bij een
+// negatief gewicht. De tests zijn geschreven vanuit de verwachte uitkomst
+// (bijv. 80 kg x 10 reps = 800) en draaien in een apart project, tst_set.
+
+class TstSet
 {
 private:
     // Vereiste 37: 2 useful unsigned chars or other better usage of memory efficient type
@@ -18,7 +25,7 @@ private:
     double weightKg = 0.0;
     std::uint8_t reps, rpe;
 public:
-    Set();
+    TstSet();
     // Vereiste 30: default values in function definition
     // rpe heeft standaard waarde 0 ("niet ingevuld"), dus Set(80, 10) werkt zonder rpe.
     Set(double weightKg, std::uint8_t reps, std::uint8_t rpe = 0);
