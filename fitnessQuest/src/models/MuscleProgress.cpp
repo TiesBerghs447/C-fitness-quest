@@ -1,12 +1,22 @@
 #include "MuscleProgress.h"
 #include "Muscle.h"
 
+// Vereiste 22: at least 2 parameterized constructors
+// Deze constructor maakt direct een volledige voortgang aan voor één spier.
+// Vereiste 25: member initialization in constructors (the stuff behind a colon)
+// De velden krijgen hun waarde in de initialisatielijst achter de ':' en niet in de body.
 fq::MuscleProgress::MuscleProgress(Muscle muscle, double totalLoad, int setCount, QDate lastTrained)
     : muscle(muscle), totalLoad(totalLoad), setCount(setCount), lastTrained(lastTrained)
 {
 
 }
 
+// Vereiste 29: useful member function
+// addLoad() verwerkt één uitgevoerde set: de belasting wordt opgeteld, setCount gaat omhoog
+// en lastTrained wordt bijgewerkt. Zo staat deze regel op één plek in plaats van in elke
+// aanroeper.
+// Vereiste 38: at least 4 useful const references for variables
+// date is een const QDate&: geen kopie nodig en de functie kan de datum niet aanpassen.
 void fq::MuscleProgress::addLoad(double load, const QDate& date)
 {
     totalLoad += load;
