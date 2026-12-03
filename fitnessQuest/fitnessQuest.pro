@@ -30,6 +30,7 @@ SOURCES += \
     src/exercises/StrengthExercise.cpp \
     src/models/ExerciseDatabase.cpp \
     src/models/ExerciseDefinition.cpp \
+    src/models/MuscleProgress.cpp \
     src/models/Set.cpp \
     src/ui/mainwindow.cpp \
     src/models/User.cpp \
@@ -49,6 +50,7 @@ HEADERS += \
     src/models/ExerciseDefinition.h \
     src/models/Muscle.h \
     src/models/MuscleGroup.h \
+    src/models/MuscleProgress.h \
     src/models/Set.h \
     src/ui/mainwindow.h \
     src/models/User.h \

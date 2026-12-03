@@ -9,7 +9,7 @@ namespace fq
 // Dit is nodig voor containers
 // en formulieren: de gebruiker maakt eerst een set aan en vult daarna pas de waarden in.
 
-TstSet::TstSet()
+Set::Set()
     :weightKg(0),reps(0),rpe(0)
 {
 
@@ -22,7 +22,7 @@ TstSet::TstSet()
 // De velden krijgen hun waarde in de initialisatielijst achter de ':' in plaats van
 // in de body. Zo worden ze meteen goed aangemaakt zonder eerst een dummy-waarde te krijgen.
 
-TstSet::TstSet(double weightKg, std::uint8_t reps, std::uint8_t rpe)
+Set::Set(double weightKg, std::uint8_t reps, std::uint8_t rpe)
     :weightKg(0),reps(reps), rpe(rpe)
 {
     //op deze manier hoeven we maar een keer te controleren of het getal positief is.
@@ -36,17 +36,17 @@ TstSet::TstSet(double weightKg, std::uint8_t reps, std::uint8_t rpe)
 // Vereiste 32: useful getters and setters for member variables
 // De getters geven de waarden alleen-lezen vrij (const). De setter controleert eerst de waarde.
 
-double TstSet::getWeightKg() const
+double Set::getWeightKg() const
 {
     return weightKg;
 }
 
-std::uint8_t TstSet::getReps() const
+std::uint8_t Set::getReps() const
 {
     return reps;
 }
 
-std::uint8_t TstSet::getRpe() const
+std::uint8_t Set::getRpe() const
 {
     return rpe;
 }
@@ -56,7 +56,7 @@ std::uint8_t TstSet::getRpe() const
 // gooit de setter een std::invalid_argument, zodat de aanroeper (bv. de UI) het kan opvangen
 // en de gebruiker een melding kan tonen.
 
-void TstSet::setWeightKg(double weightKg)
+void Set::setWeightKg(double weightKg)
 {
     if(weightKg < 0)
     {
@@ -78,7 +78,7 @@ void TstSet::setWeightKg(double weightKg)
 // bodyweightLoadKg is 0 voor bench press, maar bij een pull-up is dat het deel van je
 // lichaamsgewicht dat meetelt.
 
-double TstSet::getVolume(double bodyweightLoadKg) const
+double Set::getVolume(double bodyweightLoadKg) const
 {
     return (weightKg + bodyweightLoadKg) * reps;
 }
@@ -89,7 +89,7 @@ double TstSet::getVolume(double bodyweightLoadKg) const
 // aantal reps met elkaar vergeleken worden (voor PR's en progressive overload).
 // De 30.0 heeft een komma: met 30 zou reps / 30 afgerond worden naar een geheel getal.
 
-double TstSet::getEstimated1RM(double bodyweightLoadKg) const
+double Set::getEstimated1RM(double bodyweightLoadKg) const
 {
     return (weightKg + bodyweightLoadKg) * (1+reps/30.0);
 }
