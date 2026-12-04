@@ -3,7 +3,7 @@
 
 namespace fq
 {
-Workout::Workout(const std::string& date)
+Workout::Workout(const QDate& date)
     : date(date)
 {
 }
@@ -11,6 +11,13 @@ Workout::Workout(const std::string& date)
 void Workout::addExercise(std::shared_ptr<Exercise> exercise)
 {
     exercises.push_back(exercise);
+}
+
+// Vereiste 38: at least 4 useful const references for variables
+// date is een const QDate&: geen onnodige kopie en de constructor kan de waarde van de aanroeper niet aanpassen.
+const std::vector<std::shared_ptr<Exercise>>& Workout::getExercises() const
+{
+    return exercises;
 }
 
 double Workout::getTotalCalories(double bodyWeightKg) const
@@ -54,7 +61,7 @@ int Workout::getExerciseCount() const
     return static_cast<int>(exercises.size());
 }
 
-std::string Workout::getDate() const
+QDate Workout::getDate() const
 {
     return date;
 }

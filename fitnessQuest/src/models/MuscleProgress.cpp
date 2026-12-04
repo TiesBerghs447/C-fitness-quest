@@ -1,6 +1,8 @@
 #include "MuscleProgress.h"
 #include "Muscle.h"
 
+namespace fq
+{
 // Vereiste 22: at least 2 parameterized constructors
 // Deze constructor maakt direct een volledige voortgang aan voor één spier.
 // Vereiste 25: member initialization in constructors (the stuff behind a colon)
@@ -24,6 +26,9 @@ void fq::MuscleProgress::addLoad(double load, const QDate& date)
     lastTrained = date;
 }
 
+// Vereiste 32: useful getters and setters for member variables
+// De getters zijn const en geven de waarden alleen-lezen vrij. Er is bewust geen setter:
+// wijzigen kan alleen via addLoad(), zodat totalLoad en setCount nooit uit de pas lopen.
 fq::Muscle fq::MuscleProgress::getMuscle() const
 {
     return muscle;
@@ -42,4 +47,5 @@ int fq::MuscleProgress::getSetCount() const
 QDate fq::MuscleProgress::getLastTrained() const
 {
     return lastTrained;
+}
 }

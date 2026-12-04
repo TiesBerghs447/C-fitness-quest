@@ -31,4 +31,9 @@ int Exercise::getDurationMinutes() const
 {
     return durationMinutes;
 }
+
+const ExerciseDefinition& Exercise::getDefinition() const
+{
+    return *definition;
+}
 }

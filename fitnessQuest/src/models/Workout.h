@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <memory>
-#include <string>
+#include <QDate>
 
 namespace fq
 {
@@ -18,12 +18,17 @@ private:
     // Vereiste 6: useful and correct object composition (explain why)
     // Een Workout bestaat uit Exercises: zonder workout is er geen geregistreerde oefening.
     std::vector<std::shared_ptr<Exercise>> exercises;
-    std::string date;
+    QDate date;
 
 public:
-    Workout(const std::string& date);
+    Workout(const QDate& date);
 
     void addExercise(std::shared_ptr<Exercise> exercise);
+
+    // Vereiste 39: at least 4 useful const references for functions
+    // getExercises() geeft een const reference terug: Statistics kan de oefeningen lezen
+    // zonder de hele vector te kopiëren en kan ze niet aanpassen.
+    const std::vector<std::shared_ptr<Exercise>>& getExercises() const;
 
     double getTotalCalories(double bodyWeightKg) const;
 
@@ -31,7 +36,7 @@ public:
 
     int getExerciseCount() const;
 
-    std::string getDate() const;
+    QDate getDate() const;
 };
 }
 

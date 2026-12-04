@@ -5,6 +5,8 @@
 #include <vector>
 #include <memory>
 
+namespace fq
+{
 class Workout;
 
 class User
@@ -63,5 +65,6 @@ public:
     void addXP(int amount);
     void levelUp();
 };
+}
 
 #endif // USER_H

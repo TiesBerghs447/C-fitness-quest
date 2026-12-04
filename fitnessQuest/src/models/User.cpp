@@ -1,6 +1,7 @@
 #include "User.h"
-#include "Workout.h"
 
+namespace fq
+{
 User::User()
     : username(""),
     password(""),
@@ -116,4 +117,5 @@ void User::levelUp()
 {
     xp -= level * 100;
     level++;
+}
 }

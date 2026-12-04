@@ -39,6 +39,7 @@ public:
 
     std::string getName() const;
     int getDurationMinutes() const;
+    const ExerciseDefinition& getDefinition() const;
 
     // Vereiste 9: useful and correct virtual function
     // Elke afgeleide klasse rekent op zijn eigen manier. Pure virtual: de basis heeft geen implementatie.
