@@ -1,10 +1,15 @@
 #include "User.h"
 
+#include <QCryptographicHash>
+#include <QByteArray>
+#include <QUuid>
+
 namespace fq
 {
 User::User()
     : username(""),
-    password(""),
+    passwordHash(""),
+    salt(""),
     weight(0),
     height(0),
     level(1),
@@ -19,13 +24,16 @@ User::User(
     double weight,
     double height)
     : username(username),
-    password(password),
+    passwordHash(""),
+    salt(""),
     weight(weight),
     height(height),
     level(1),
     xp(0),
     streak(0)
 {
+    salt = QUuid::createUuid().toString().toStdString();
+    passwordHash = hashPassword(password, salt);
 }
 
 std::string User::getUsername() const
@@ -33,9 +41,14 @@ std::string User::getUsername() const
     return username;
 }
 
-std::string User::getPassword() const
+std::string User::getPasswordHash() const
 {
-    return password;
+    return passwordHash;
+}
+
+std::string User::getSalt() const
+{
+    return salt;
 }
 
 double User::getWeight() const
@@ -75,7 +88,8 @@ void User::setUsername(const std::string& username)
 
 void User::setPassword(const std::string& password)
 {
-    this->password = password;
+    salt = QUuid::createUuid().toString().toStdString();
+    passwordHash = hashPassword(password, salt);
 }
 
 void User::setWeight(double weight)
@@ -118,4 +132,16 @@ void User::levelUp()
     xp -= level * 100;
     level++;
 }
+
+std::string User::hashPassword(const std::string& password, const std::string& salt)
+{
+    QByteArray data = QByteArray::fromStdString(salt + password);
+    return QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex().toStdString();
+}
+
+bool User::checkPassword(const std::string& password) const
+{
+    return hashPassword(password, salt) == passwordHash;
+}
+
 }

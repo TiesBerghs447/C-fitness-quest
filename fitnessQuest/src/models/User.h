@@ -13,7 +13,8 @@ class User
 {
 private:
     std::string username;
-    std::string password;
+    std::string passwordHash;
+    std::string salt;
 
     double weight;
     double height;
@@ -23,7 +24,6 @@ private:
     int streak;
 
     std::vector<std::shared_ptr<Workout>> workouts;
-
 public:
     // Constructors
     User();
@@ -34,9 +34,12 @@ public:
         double weight,
         double height);
 
+    bool checkPassword(const std::string& password) const;
+
     // Getters
     std::string getUsername() const;
-    std::string getPassword() const;
+    std::string getPasswordHash() const;
+    std::string getSalt() const;
 
     double getWeight() const;
     double getHeight() const;
@@ -64,6 +67,9 @@ public:
     // XP system
     void addXP(int amount);
     void levelUp();
+
+    static std::string hashPassword(const std::string& password, const std::string& salt);
+
 };
 }
 
