@@ -28,6 +28,7 @@ SOURCES += \
     main.cpp \
     src/exercises/CardioExercise.cpp \
     src/exercises/StrengthExercise.cpp \
+    src/managers/UserManager.cpp \
     src/models/ExerciseDatabase.cpp \
     src/models/ExerciseDefinition.cpp \
     src/models/MuscleProgress.cpp \
@@ -37,7 +38,8 @@ SOURCES += \
     src/models/Workout.cpp \
     src/models/Statistics.cpp \
     src/exercises/Exercise.cpp \
-    src/achievements/Achievements.cpp
+    src/achievements/Achievements.cpp \
+    src/managers/UserManager.cpp
 # =========================
 # Header files
 # =========================
@@ -45,6 +47,7 @@ SOURCES += \
 HEADERS += \
     src/exercises/CardioExercise.h \
     src/exercises/StrengthExercise.h \
+    src/managers/UserManager.h \
     src/models/ExerciseCategory.h \
     src/models/ExerciseDatabase.h \
     src/models/ExerciseDefinition.h \
@@ -57,7 +60,8 @@ HEADERS += \
     src/models/Workout.h \
     src/models/Statistics.h \
     src/exercises/Exercise.h \
-    src/achievements/Achievements.h
+    src/achievements/Achievements.h \
+    src/managers/UserManager.h
 
 # =========================
 # UI files

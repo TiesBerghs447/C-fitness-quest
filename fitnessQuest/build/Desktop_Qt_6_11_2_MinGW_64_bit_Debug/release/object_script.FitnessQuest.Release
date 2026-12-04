@@ -11,4 +11,5 @@ release/Workout.o
 release/Statistics.o
 release/Exercise.o
 release/Achievements.o
+release/UserManager.o
 release/moc_mainwindow.o

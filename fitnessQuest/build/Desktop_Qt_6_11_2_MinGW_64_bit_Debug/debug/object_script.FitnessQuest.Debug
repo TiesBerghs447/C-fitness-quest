@@ -11,4 +11,5 @@ debug/Workout.o
 debug/Statistics.o
 debug/Exercise.o
 debug/Achievements.o
+debug/UserManager.o
 debug/moc_mainwindow.o
