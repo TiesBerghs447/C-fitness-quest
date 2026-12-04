@@ -1,0 +1,42 @@
+#include <QtTest>
+#include "User.h"
+
+class TstUser : public QObject
+{
+    Q_OBJECT
+private slots:
+    void correctPasswordIsAccepted();
+    void wrongPasswordIsRejected();
+    void hashIsNotThePlainPassword();
+    void sameHashAndSaltRestoreTheAccount();
+};
+
+void TstUser::correctPasswordIsAccepted()
+{
+    fq::User u("ties", "geheim", 80.0, 180.0);
+    QVERIFY(u.checkPassword("geheim"));
+}
+
+void TstUser::wrongPasswordIsRejected()
+{
+    fq::User u("ties", "geheim", 80.0, 180.0);
+    QVERIFY(!u.checkPassword("fout"));
+}
+
+void TstUser::hashIsNotThePlainPassword()
+{
+    fq::User a("ties", "geheim", 80.0, 180.0);
+    fq::User b("anna", "geheim", 60.0, 170.0);
+    QVERIFY(a.getPasswordHash() != "geheim");
+    QVERIFY(a.getPasswordHash() != b.getPasswordHash());   // andere salt
+}
+
+void TstUser::sameHashAndSaltRestoreTheAccount()
+{
+    fq::User a("ties", "geheim", 80.0, 180.0);
+    fq::User restored("ties", a.getPasswordHash(), a.getSalt(), 80.0, 180.0);
+    QVERIFY(restored.checkPassword("geheim"));
+}
+
+QTEST_APPLESS_MAIN(TstUser)
+#include "tst_user.moc"

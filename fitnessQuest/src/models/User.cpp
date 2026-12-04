@@ -6,6 +6,9 @@
 
 namespace fq
 {
+// Vereiste 21: at least 2 default constructors
+// User() maakt een lege gebruiker aan, nodig voor containers en voor een formulier dat
+// eerst een object aanmaakt en het daarna invult.
 User::User()
     : username(""),
     passwordHash(""),
@@ -18,11 +21,14 @@ User::User()
 {
 }
 
-User::User(
-    const std::string& username,
-    const std::string& password,
-    double weight,
-    double height)
+// Vereiste 22: at least 2 parameterized constructors
+// Maakt een nieuw account aan. Het wachtwoord wordt meteen gehasht met een nieuwe salt, zodat
+// het gewone wachtwoord nooit in het object blijft staan.
+// Vereiste 25: member initialization in constructors (the stuff behind a colon)
+// De velden krijgen hun waarde in de initialisatielijst achter de ':'.
+User::User(const std::string& username,
+           const std::string& password,
+           double weight, double height)
     : username(username),
     passwordHash(""),
     salt(""),
@@ -34,6 +40,28 @@ User::User(
 {
     salt = QUuid::createUuid().toString().toStdString();
     passwordHash = hashPassword(password, salt);
+}
+
+// Vereiste 22: at least 2 parameterized constructors
+// Maakt een account aan uit opgeslagen gegevens: de hash en salt zijn al berekend.
+User::User(const std::string& username,
+           const std::string& passwordHash,
+           const std::string& salt,
+           double weight, double height)
+    : username(username),
+    passwordHash(passwordHash),
+    salt(salt),
+    weight(weight),
+    height(height),
+    level(1),
+    xp(0),
+    streak(0)
+{
+}
+
+bool User::checkPassword(const std::string& password) const
+{
+    return hashPassword(password, salt) == passwordHash;
 }
 
 std::string User::getUsername() const
@@ -138,10 +166,4 @@ std::string User::hashPassword(const std::string& password, const std::string& s
     QByteArray data = QByteArray::fromStdString(salt + password);
     return QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex().toStdString();
 }
-
-bool User::checkPassword(const std::string& password) const
-{
-    return hashPassword(password, salt) == passwordHash;
-}
-
 }
