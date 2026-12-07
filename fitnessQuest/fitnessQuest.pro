@@ -38,8 +38,8 @@ SOURCES += \
     src/models/Workout.cpp \
     src/models/Statistics.cpp \
     src/exercises/Exercise.cpp \
-    src/achievements/Achievements.cpp \
-    src/managers/UserManager.cpp
+    src/achievements/Achievements.cpp
+
 # =========================
 # Header files
 # =========================
@@ -60,8 +60,7 @@ HEADERS += \
     src/models/Workout.h \
     src/models/Statistics.h \
     src/exercises/Exercise.h \
-    src/achievements/Achievements.h \
-    src/managers/UserManager.h
+    src/achievements/Achievements.h
 
 # =========================
 # UI files

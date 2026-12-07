@@ -1,6 +1,7 @@
 release/main.o
 release/CardioExercise.o
 release/StrengthExercise.o
+release/UserManager.o
 release/ExerciseDatabase.o
 release/ExerciseDefinition.o
 release/MuscleProgress.o
@@ -11,5 +12,5 @@ release/Workout.o
 release/Statistics.o
 release/Exercise.o
 release/Achievements.o
-release/UserManager.o
+release/moc_UserManager.o
 release/moc_mainwindow.o

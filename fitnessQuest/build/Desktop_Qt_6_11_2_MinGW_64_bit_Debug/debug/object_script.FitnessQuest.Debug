@@ -1,6 +1,7 @@
 debug/main.o
 debug/CardioExercise.o
 debug/StrengthExercise.o
+debug/UserManager.o
 debug/ExerciseDatabase.o
 debug/ExerciseDefinition.o
 debug/MuscleProgress.o
@@ -11,5 +12,5 @@ debug/Workout.o
 debug/Statistics.o
 debug/Exercise.o
 debug/Achievements.o
-debug/UserManager.o
+debug/moc_UserManager.o
 debug/moc_mainwindow.o
