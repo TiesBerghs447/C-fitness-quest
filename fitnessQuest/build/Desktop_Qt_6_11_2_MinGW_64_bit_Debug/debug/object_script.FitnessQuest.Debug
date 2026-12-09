@@ -1,6 +1,7 @@
 debug/main.o
 debug/CardioExercise.o
 debug/StrengthExercise.o
+debug/SaveManager.o
 debug/UserManager.o
 debug/ExerciseDatabase.o
 debug/ExerciseDefinition.o

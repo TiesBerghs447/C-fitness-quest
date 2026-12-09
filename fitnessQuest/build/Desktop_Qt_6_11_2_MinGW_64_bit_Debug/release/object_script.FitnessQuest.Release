@@ -1,6 +1,7 @@
 release/main.o
 release/CardioExercise.o
 release/StrengthExercise.o
+release/SaveManager.o
 release/UserManager.o
 release/ExerciseDatabase.o
 release/ExerciseDefinition.o

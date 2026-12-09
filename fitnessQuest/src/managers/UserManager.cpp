@@ -1,4 +1,5 @@
 #include "UserManager.h"
+#include "SaveManager.h"
 
 namespace fq
 {
@@ -77,4 +78,14 @@ void UserManager::logout()
     emit userLoggedOut();
 }
 
+bool UserManager::saveToFile(const QString& filePath) const
+{
+    return SaveManager::saveUsers(users, filePath);
+}
+
+bool UserManager::loadFromFile(const QString& filePath)
+{
+    currentUser = nullptr;   // laden maakt users leeg: de oude pointer zou dan ongeldig zijn
+    return SaveManager::loadUsers(users, filePath);
+}
 }

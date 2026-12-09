@@ -35,6 +35,9 @@ public:
     User* findUser(const std::string& username) const;
     User* getCurrentUser() const;
 
+    bool saveToFile(const QString& filePath) const;
+    bool loadFromFile(const QString& filePath);
+
 signals:
     void userLoggedIn(const QString& username);
     void userLoggedOut();

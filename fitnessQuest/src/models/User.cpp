@@ -166,4 +166,14 @@ std::string User::hashPassword(const std::string& password, const std::string& s
     QByteArray data = QByteArray::fromStdString(salt + password);
     return QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex().toStdString();
 }
+
+void User::setLevel(int level)
+{
+    this->level = level;
+}
+
+void User::setXP(int xp)
+{
+    this->xp = xp;
+}
 }

@@ -654,6 +654,7 @@ debug/tst_usermanager.moc: ../../tst_usermanager.cpp \
 		C:/Qt/6.11.2/mingw_64/include/QtTest/QSignalSpy \
 		../../../../src/managers/UserManager.h \
 		../../../../src/models/User.h \
+		C:/Qt/6.11.2/mingw_64/include/QtCore/qtmochelpers.h \
 		debug/moc_predefs.h \
 		C:/Qt/6.11.2/mingw_64/bin/moc.exe
 	C:\Qt\6.11.2\mingw_64\bin\moc.exe $(DEFINES) --include C:/Users/tiesb/Documenten/C++/fitnessQuest/fitnessQuest/tests/tst_usermanager/build/Desktop_Qt_6_11_2_MinGW_64_bit_Debug/debug/moc_predefs.h -IC:/Qt/6.11.2/mingw_64/mkspecs/win32-g++ -IC:/Users/tiesb/Documenten/C++/fitnessQuest/fitnessQuest/tests/tst_usermanager -IC:/Users/tiesb/Documenten/C++/fitnessQuest/fitnessQuest/src/models -IC:/Users/tiesb/Documenten/C++/fitnessQuest/fitnessQuest/src/managers -IC:/Qt/6.11.2/mingw_64/include -IC:/Qt/6.11.2/mingw_64/include/QtGui -IC:/Qt/6.11.2/mingw_64/include/QtTest -IC:/Qt/6.11.2/mingw_64/include/QtCore -I. -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++ -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32 -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include -IC:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include-fixed -IC:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include ..\..\tst_usermanager.cpp -o debug\tst_usermanager.moc
@@ -1087,7 +1088,8 @@ debug/tst_usermanager.o: ../../tst_usermanager.cpp C:/Qt/6.11.2/mingw_64/include
 		C:/Qt/6.11.2/mingw_64/include/QtTest/QSignalSpy \
 		../../../../src/managers/UserManager.h \
 		../../../../src/models/User.h \
-		debug/tst_usermanager.moc
+		debug/tst_usermanager.moc \
+		C:/Qt/6.11.2/mingw_64/include/QtCore/qtmochelpers.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o debug\tst_usermanager.o ..\..\tst_usermanager.cpp
 
 debug/UserManager.o: ../../../../src/managers/UserManager.cpp ../../../../src/managers/UserManager.h \
@@ -1203,7 +1205,8 @@ debug/UserManager.o: ../../../../src/managers/UserManager.cpp ../../../../src/ma
 		C:/Qt/6.11.2/mingw_64/include/QtCore/qobject_impl.h \
 		C:/Qt/6.11.2/mingw_64/include/QtCore/qbindingstorage.h \
 		C:/Qt/6.11.2/mingw_64/include/QtCore/QString \
-		../../../../src/models/User.h
+		../../../../src/models/User.h \
+		../../../../src/managers/SaveManager.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o debug\UserManager.o ..\..\..\..\src\managers\UserManager.cpp
 
 debug/User.o: ../../../../src/models/User.cpp ../../../../src/models/User.h \

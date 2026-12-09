@@ -28,6 +28,7 @@ SOURCES += \
     main.cpp \
     src/exercises/CardioExercise.cpp \
     src/exercises/StrengthExercise.cpp \
+    src/managers/SaveManager.cpp \
     src/managers/UserManager.cpp \
     src/models/ExerciseDatabase.cpp \
     src/models/ExerciseDefinition.cpp \
@@ -47,6 +48,7 @@ SOURCES += \
 HEADERS += \
     src/exercises/CardioExercise.h \
     src/exercises/StrengthExercise.h \
+    src/managers/SaveManager.h \
     src/managers/UserManager.h \
     src/models/ExerciseCategory.h \
     src/models/ExerciseDatabase.h \

@@ -18,9 +18,6 @@ private:
     // Alles is private: alleen User bepaalt hoe het wachtwoord wordt opgeslagen. Buiten de klasse
     // kan niemand het gewone wachtwoord lezen, alleen de hash, en de level- en xp-regels
     // staan op één plek (addXP en levelUp).
-    // Vereiste 44: useful string class usage (c++ functionality)
-    // username, passwordHash en salt zijn std::string: de lengte groeit vanzelf mee, en vergelijken
-    // (==) en samenvoegen (salt + password in hashPassword) kan zonder C-tekenarrays.
     std::string username;
     std::string passwordHash;
     std::string salt;
@@ -32,9 +29,6 @@ private:
     int xp;
     int streak;
 
-    // Vereiste 39: at least 4 useful const references for functions
-    // getWorkouts() geeft een const referentie terug: de aanroeper kan de lijst lezen maar niet
-    // aanpassen, en de hele vector wordt niet gekopieerd.
     std::vector<std::shared_ptr<Workout>> workouts;
 
 public:
@@ -87,6 +81,9 @@ public:
 
     void addXP(int amount);
     void levelUp();
+
+    void setLevel(int level);
+    void setXP(int xp);
 
     // Vereiste 12: no globals, but statics if needed
     // De hashfunctie heeft geen User-object nodig. Als static functie hoort hij bij de klasse
