@@ -24,6 +24,12 @@ public:
     // totalLoad, setCount en lastTrained hebben een standaardwaarde. MuscleProgress(muscle)
     // maakt een lege voortgang aan, de volledige variant kan een opgeslagen voortgang terugladen.
     MuscleProgress(Muscle muscle, double totalLoad = 0.0, int setCount = 0, QDate lastTrained = QDate());
+
+    // Vereiste 23: at least 2 copy constructors
+    // Kopieert de voortgang van één spier, bv. wanneer Statistics hem in de map stopt.
+    MuscleProgress(const MuscleProgress& other);
+    MuscleProgress& operator=(const MuscleProgress& other) = default;
+
     void addLoad(double load, const QDate& date);
     Muscle getMuscle() const;
     double getTotalLoad() const;

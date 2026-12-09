@@ -57,6 +57,7 @@ HEADERS += \
     src/models/MuscleGroup.h \
     src/models/MuscleProgress.h \
     src/models/Set.h \
+    src/models/Utils.h \
     src/ui/mainwindow.h \
     src/models/User.h \
     src/models/Workout.h \

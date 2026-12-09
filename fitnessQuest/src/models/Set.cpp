@@ -1,4 +1,5 @@
 #include "Set.h"
+#include "Utils.h"
 
 #include <stdexcept>
 
@@ -15,6 +16,11 @@ Set::Set()
 
 }
 
+Set::Set(const Set& other)
+    : weightKg(other.weightKg), reps(other.reps), rpe(other.rpe)
+{
+}
+
 // Vereiste 22: at least 2 parameterized constructors
 // Deze constructor maakt direct een volledige set aan, bijvoorbeeld 80 kg x 10,
 // zodat een geregistreerde set nooit in een half ingevulde toestand bestaat.
@@ -23,9 +29,8 @@ Set::Set()
 // in de body. Zo worden ze meteen goed aangemaakt zonder eerst een dummy-waarde te krijgen.
 
 Set::Set(double weightKg, std::uint8_t reps, std::uint8_t rpe)
-    :weightKg(0),reps(reps), rpe(rpe)
+    :weightKg(0), reps(reps), rpe(clampValue<std::uint8_t>(rpe, 0, 10))
 {
-    //op deze manier hoeven we maar een keer te controleren of het getal positief is.
     setWeightKg(weightKg);
 }
 
@@ -70,5 +75,10 @@ double Set::getVolume(double bodyweightLoadKg) const
 double Set::getEstimated1RM(double bodyweightLoadKg) const
 {
     return (weightKg + bodyweightLoadKg) * (1+reps/30.0);
+}
+
+bool operator==(const Set& a, const Set& b)
+{
+    return a.weightKg == b.weightKg && a.reps == b.reps && a.rpe == b.rpe;
 }
 }

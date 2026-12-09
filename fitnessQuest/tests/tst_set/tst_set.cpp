@@ -16,6 +16,7 @@ private slots:
     void estimated1RMUsesEpley();
     void negativeWeightThrows();
     void setterRejectsNegativeWeight();
+    void rpeIsLimitedToTen();
 };
 
 void TstSet::volumeIsWeightTimesReps()
@@ -45,6 +46,13 @@ void TstSet::setterRejectsNegativeWeight()
 {
     fq::Set s(50.0, 5);
     QVERIFY_EXCEPTION_THROWN(s.setWeightKg(-1.0), std::invalid_argument);
+}
+
+void TstSet::rpeIsLimitedToTen()
+{
+    fq::Set s(80.0, 10, 15);
+    QCOMPARE(int(s.getRpe()), 10);
+    QVERIFY(fq::Set(80.0, 10, 8) == fq::Set(80.0, 10, 8));
 }
 
 QTEST_APPLESS_MAIN(TstSet)

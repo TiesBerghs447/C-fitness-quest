@@ -25,6 +25,14 @@ private:
     std::uint8_t reps, rpe;
 public:
     Set();
+
+    // Vereiste 23: at least 2 copy constructors
+    // Maakt een kopie van een bestaande set (bv. als een set in een vector wordt gezet). We schrijven
+    // hem zelf uit, zodat zichtbaar is dat elk veld wordt overgenomen.
+    Set(const Set& other);
+    // Als je zelf een kopieerconstructor schrijft, hoort de toewijzing (=) er ook bij (rule of three).
+    Set& operator=(const Set& other) = default;
+
     // Vereiste 30: default values in function definition
     // rpe heeft standaard waarde 0 ("niet ingevuld"), dus Set(80, 10) werkt zonder rpe.
     Set(double weightKg, std::uint8_t reps, std::uint8_t rpe = 0);
@@ -39,6 +47,15 @@ public:
     void setWeightKg(double weightKg);
     double getVolume(double bodyweightLoadKg = 0.0) const;
     double getEstimated1RM(double bodyweightLoadKg = 0.0) const;
+
+    // Vereiste 35: useful friend function or class
+    // operator== is een friend: hij staat buiten de klasse maar mag de private velden lezen. Zo kan
+    // je twee sets met == vergelijken (handig in tests en om dubbele sets te herkennen) zonder dat
+    // weightKg, reps en rpe publiek hoeven te worden.
+    friend bool operator==(const Set& a, const Set& b);
 };
+
+bool operator==(const Set& a, const Set& b);
+
 }
 #endif // SET_H

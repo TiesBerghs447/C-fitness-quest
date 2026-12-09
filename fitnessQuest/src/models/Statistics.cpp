@@ -42,4 +42,16 @@ std::map<Muscle, MuscleProgress> Statistics::calculateMuscleProgress(
 
     return result;
 }
+
+std::future<std::map<Muscle, MuscleProgress>> Statistics::calculateMuscleProgressAsync(
+    std::vector<Workout> workouts, double bodyWeightKg) const
+{
+    // De lambda krijgt een kopie van deze (lege) Statistics en van de workouts mee: de thread is
+    // daardoor niet afhankelijk van objecten die intussen kunnen verdwijnen.
+    return std::async(std::launch::async,
+        [stats = *this, workouts = std::move(workouts), bodyWeightKg]()
+        {
+            return stats.calculateMuscleProgress(workouts, bodyWeightKg);
+        });
+}
 }

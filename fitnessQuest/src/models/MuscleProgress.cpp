@@ -12,6 +12,11 @@ fq::MuscleProgress::MuscleProgress(Muscle muscle, double totalLoad, int setCount
 {
 
 }
+MuscleProgress::MuscleProgress(const MuscleProgress& other)
+    : muscle(other.muscle), totalLoad(other.totalLoad),
+    setCount(other.setCount), lastTrained(other.lastTrained)
+{
+}
 
 // Vereiste 29: useful member function
 // addLoad() verwerkt één uitgevoerde set: de belasting wordt opgeteld, setCount gaat omhoog

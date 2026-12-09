@@ -12,6 +12,7 @@ class TstStatistics : public QObject
 private slots:
     void noWorkoutsGivesEmptyResult();
     void loadIsSplitOverMuscleByPercentage();
+    void asyncResultEqualsSyncResult();
 };
 
 void TstStatistics::noWorkoutsGivesEmptyResult()
@@ -44,6 +45,29 @@ void TstStatistics::loadIsSplitOverMuscleByPercentage()
     QCOMPARE(chest.getTotalLoad(), 10.0);   // 20 XP x 0.5
     QCOMPARE(chest.getSetCount(), 1);
     QCOMPARE(chest.getLastTrained(), QDate(2026, 12, 1));
+}
+
+// De versie op een aparte thread moet precies hetzelfde uitrekenen als de gewone versie.
+void TstStatistics::asyncResultEqualsSyncResult()
+{
+    auto def = std::make_shared<fq::ExerciseDefinition>(
+        "Bench Press", fq::ExerciseCategory::Chest, false, 0.0, true, "barbell", "test");
+    def->addMuscleActivation(fq::Muscle::MiddleChest, 0.5);
+
+    auto exercise = std::make_shared<fq::StrengthExercise>(def);
+    exercise->addSet(fq::Set(100.0, 10));
+
+    fq::Workout workout(QDate(2026, 12, 1));
+    workout.addExercise(exercise);
+    std::vector<fq::Workout> workouts{workout};
+
+    fq::Statistics stats;
+    auto syncResult = stats.calculateMuscleProgress(workouts, 80.0);
+    auto asyncResult = stats.calculateMuscleProgressAsync(workouts, 80.0).get();
+
+    QCOMPARE(asyncResult.size(), syncResult.size());
+    QCOMPARE(asyncResult.at(fq::Muscle::MiddleChest).getTotalLoad(),
+             syncResult.at(fq::Muscle::MiddleChest).getTotalLoad());
 }
 
 QTEST_APPLESS_MAIN(TstStatistics)

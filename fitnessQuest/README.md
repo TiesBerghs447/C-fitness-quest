@@ -31,6 +31,7 @@ en achievements. Eindopdracht C++.
 | Accounts met gehasht wachtwoord (SHA-256 + salt), inloggen en uitloggen | klaar |
 | Opslaan en laden van gebruikers in JSON (`SaveManager`) | klaar |
 | Levels, XP en achievements | klaar (basis) |
+| Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Grafische interface met body map | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -83,9 +84,9 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 
 | Test | Wat wordt getest |
 |---|---|
-| `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht |
+| `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
-| `tst_statistics` | spierbelasting over workouts en oefeningen |
+| `tst_statistics` | spierbelasting over workouts en oefeningen, en dat de thread-versie hetzelfde uitrekent |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
 | `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering) |
@@ -99,7 +100,7 @@ fitnessQuest/
 ├── fitnessQuestAll.pro       app + alle tests
 ├── main.cpp                  start alleen de QApplication en het hoofdvenster
 ├── src/
-│   ├── models/               gegevens: Set, Workout, User, ExerciseDefinition, Statistics, ...
+│   ├── models/               gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ...
 │   ├── exercises/            Exercise (abstract), StrengthExercise, CardioExercise
 │   ├── managers/             UserManager, SaveManager
 │   ├── achievements/         Achievements
@@ -140,6 +141,8 @@ classDiagram
         -double weightKg
         -uint8_t reps
         -uint8_t rpe
+        +Set(Set)
+        +operator==(Set, Set)$ bool
         +getVolume(double) double
         +getEstimated1RM(double) double
     }
@@ -181,13 +184,19 @@ classDiagram
     }
     class Statistics {
         +calculateMuscleProgress(workouts, bodyWeight) map
+        +calculateMuscleProgressAsync(workouts, bodyWeight) future
     }
     class MuscleProgress {
         -Muscle muscle
         -double totalLoad
         -int setCount
         -QDate lastTrained
+        +MuscleProgress(MuscleProgress)
         +addLoad(double, QDate)
+    }
+    class Utils {
+        <<template>>
+        +clampValue(T, T, T)$ T
     }
     class Achievements {
         +getUnlocked(User)$ vector~string~
@@ -205,6 +214,7 @@ classDiagram
     Statistics ..> Workout : leest
     Statistics ..> MuscleProgress : maakt
     Achievements ..> User : leest
+    Set ..> Utils : gebruikt
     MainWindow ..> UserManager : gebruikt
 ```
 
@@ -242,6 +252,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h` |
 | 13 Include guards | alle headers |
 | 21, 22 Default- en parameterconstructors | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
+| 23 Kopieerconstructors | `Set.cpp`, `MuscleProgress.cpp` |
 | 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
 | 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 26 Constructor forwarding | `CardioExercise.cpp` |
@@ -250,6 +261,8 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
 | 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h` |
 | 33 Inline | `Set.h` |
+| 34 Template | `Utils.h` (`clampValue`, gebruikt in `Set.cpp`) |
+| 35 Friend | `Set.h` (`operator==`) |
 | 36 Namespaces | alles in `fq` |
 | 37 Zuinige types | `Set.h`, `CardioExercise.h` (`uint8_t`) |
 | 38, 39 Const referenties | `Statistics.cpp`, `Workout.h`, `User.h`, `SaveManager.cpp` |
@@ -263,6 +276,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 48 Exceptions | `Set.cpp`, `SaveManager.cpp` |
 | 49 Lambda | `Achievements.cpp` |
 | 51 Eigen Qt-klasse | `UserManager.h` |
+| 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
 | 52 Signals/slots | `UserManager.cpp` |
 | 53 Unit tests | `tests/` |
 
@@ -277,4 +291,4 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 - Grafische interface: inloggen, workout invoeren, statistieken en body map.
 - Meer oefeningen in `ExerciseDatabase`.
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Kopieerconstructors, template, friend, threads (zie vereistenlijst).
+- Bug ticket (54, 55), externe library (58), hardware (59) en OpenGL (57), zie vereistenlijst.
