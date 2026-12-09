@@ -51,11 +51,11 @@ Het project is te bouwen op een schone pc met alleen Qt.
 
 1. Download het project:
    ```bash
-   git clone <URL-van-deze-repository>
-   cd fitnessQuest
+   git clone https://github.com/TiesBerghs447/C-fitness-quest.git
+   cd C-fitness-quest
    ```
 2. Open **Qt Creator** en kies *File → Open File or Project…*.
-3. Open `fitnessQuest.pro` (alleen de app) of `fitnessQuestAll.pro` (de app **en** alle tests).
+3. Open `fitnessQuest/fitnessQuest.pro` (alleen de app) of `fitnessQuest/fitnessQuestAll.pro` (de app **en** alle tests).
 4. Kies bij *Configure Project* de kit **Desktop Qt 6.11.2 MinGW 64-bit** en klik *Configure Project*.
 5. Bouw met **Ctrl+B** (of de hamer linksonder).
 6. Start de app met **Ctrl+R** (de groene pijl).
@@ -65,6 +65,7 @@ Het project is te bouwen op een schone pc met alleen Qt.
 Vanuit een terminal waarin de Qt-omgeving staat (bijvoorbeeld *Qt 6.11.2 (MinGW 64-bit)* uit het startmenu):
 
 ```bash
+cd fitnessQuest
 mkdir build && cd build
 qmake ../fitnessQuest.pro
 mingw32-make
@@ -95,17 +96,18 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 ## Projectstructuur
 
 ```
-fitnessQuest/
-├── fitnessQuest.pro          app
-├── fitnessQuestAll.pro       app + alle tests
-├── main.cpp                  start alleen de QApplication en het hoofdvenster
-├── src/
-│   ├── models/               gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ...
-│   ├── exercises/            Exercise (abstract), StrengthExercise, CardioExercise
-│   ├── managers/             UserManager, SaveManager
-│   ├── achievements/         Achievements
-│   └── ui/                   MainWindow
-└── tests/                    één Qt Test-project per onderdeel
+C-fitness-quest/              root van de repository (README.md, .gitignore)
+└── fitnessQuest/             het project
+    ├── fitnessQuest.pro      app
+    ├── fitnessQuestAll.pro   app + alle tests
+    ├── main.cpp              start alleen de QApplication en het hoofdvenster
+    ├── src/
+    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ...
+    │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
+    │   ├── managers/         UserManager, SaveManager
+    │   ├── achievements/     Achievements
+    │   └── ui/               MainWindow
+    └── tests/                één Qt Test-project per onderdeel
 ```
 
 Alles zit in de namespace `fq`.
