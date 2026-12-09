@@ -6,4 +6,5 @@ SUBDIRS += \
     tests/tst_statistics/tst_statistics.pro \
     tests/tst_user/tst_user.pro \
     tests/tst_usermanager/tst_usermanager.pro \
-    tests/tst_savemanager/tst_savemanager.pro
+    tests/tst_savemanager/tst_savemanager.pro \
+    tests/tst_achievements/tst_achievements.pro

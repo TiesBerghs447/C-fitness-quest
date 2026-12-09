@@ -41,7 +41,8 @@ SUBTARGETS    =  \
 		sub-tests-tst_statistics-tst_statistics-pro \
 		sub-tests-tst_user-tst_user-pro \
 		sub-tests-tst_usermanager-tst_usermanager-pro \
-		sub-tests-tst_savemanager-tst_savemanager-pro
+		sub-tests-tst_savemanager-tst_savemanager-pro \
+		sub-tests-tst_achievements-tst_achievements-pro
 
 
 sub-fitnessQuest-pro-qmake_all:  FORCE
@@ -211,6 +212,31 @@ sub-tests-tst_savemanager-tst_savemanager-pro-install_subtargets: FORCE
 sub-tests-tst_savemanager-tst_savemanager-pro-uninstall_subtargets: FORCE
 	@if not exist tests\tst_savemanager\ mkdir tests\tst_savemanager\ & if not exist tests\tst_savemanager\ exit 1
 	cd tests\tst_savemanager\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_savemanager\tst_savemanager.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile uninstall
+sub-tests-tst_achievements-tst_achievements-pro-qmake_all:  FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug"
+	cd tests\tst_achievements\ && $(MAKE) -f Makefile qmake_all
+sub-tests-tst_achievements-tst_achievements-pro: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile
+sub-tests-tst_achievements-tst_achievements-pro-make_first: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile 
+sub-tests-tst_achievements-tst_achievements-pro-all: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile all
+sub-tests-tst_achievements-tst_achievements-pro-clean: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile clean
+sub-tests-tst_achievements-tst_achievements-pro-distclean: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile distclean
+sub-tests-tst_achievements-tst_achievements-pro-install_subtargets: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile install
+sub-tests-tst_achievements-tst_achievements-pro-uninstall_subtargets: FORCE
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile uninstall
 
 Makefile: ../../fitnessQuestAll.pro C:/Qt/6.11.2/mingw_64/mkspecs/win32-g++/qmake.conf C:/Qt/6.11.2/mingw_64/mkspecs/features/spec_pre.prf \
 		C:/Qt/6.11.2/mingw_64/mkspecs/features/device_config.prf \
@@ -678,16 +704,16 @@ C:/Qt/6.11.2/mingw_64/mkspecs/features/lex.prf:
 qmake: FORCE
 	@$(QMAKE) -o Makefile ..\..\fitnessQuestAll.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug"
 
-qmake_all: sub-fitnessQuest-pro-qmake_all sub-tests-tst_set-tst_set-pro-qmake_all sub-tests-tst_muscleprogress-tst_muscleprogress-pro-qmake_all sub-tests-tst_statistics-tst_statistics-pro-qmake_all sub-tests-tst_user-tst_user-pro-qmake_all sub-tests-tst_usermanager-tst_usermanager-pro-qmake_all sub-tests-tst_savemanager-tst_savemanager-pro-qmake_all FORCE
+qmake_all: sub-fitnessQuest-pro-qmake_all sub-tests-tst_set-tst_set-pro-qmake_all sub-tests-tst_muscleprogress-tst_muscleprogress-pro-qmake_all sub-tests-tst_statistics-tst_statistics-pro-qmake_all sub-tests-tst_user-tst_user-pro-qmake_all sub-tests-tst_usermanager-tst_usermanager-pro-qmake_all sub-tests-tst_savemanager-tst_savemanager-pro-qmake_all sub-tests-tst_achievements-tst_achievements-pro-qmake_all FORCE
 
-make_first: sub-fitnessQuest-pro-make_first sub-tests-tst_set-tst_set-pro-make_first sub-tests-tst_muscleprogress-tst_muscleprogress-pro-make_first sub-tests-tst_statistics-tst_statistics-pro-make_first sub-tests-tst_user-tst_user-pro-make_first sub-tests-tst_usermanager-tst_usermanager-pro-make_first sub-tests-tst_savemanager-tst_savemanager-pro-make_first  FORCE
-all: sub-fitnessQuest-pro-all sub-tests-tst_set-tst_set-pro-all sub-tests-tst_muscleprogress-tst_muscleprogress-pro-all sub-tests-tst_statistics-tst_statistics-pro-all sub-tests-tst_user-tst_user-pro-all sub-tests-tst_usermanager-tst_usermanager-pro-all sub-tests-tst_savemanager-tst_savemanager-pro-all  FORCE
-clean: sub-fitnessQuest-pro-clean sub-tests-tst_set-tst_set-pro-clean sub-tests-tst_muscleprogress-tst_muscleprogress-pro-clean sub-tests-tst_statistics-tst_statistics-pro-clean sub-tests-tst_user-tst_user-pro-clean sub-tests-tst_usermanager-tst_usermanager-pro-clean sub-tests-tst_savemanager-tst_savemanager-pro-clean  FORCE
-distclean: sub-fitnessQuest-pro-distclean sub-tests-tst_set-tst_set-pro-distclean sub-tests-tst_muscleprogress-tst_muscleprogress-pro-distclean sub-tests-tst_statistics-tst_statistics-pro-distclean sub-tests-tst_user-tst_user-pro-distclean sub-tests-tst_usermanager-tst_usermanager-pro-distclean sub-tests-tst_savemanager-tst_savemanager-pro-distclean  FORCE
+make_first: sub-fitnessQuest-pro-make_first sub-tests-tst_set-tst_set-pro-make_first sub-tests-tst_muscleprogress-tst_muscleprogress-pro-make_first sub-tests-tst_statistics-tst_statistics-pro-make_first sub-tests-tst_user-tst_user-pro-make_first sub-tests-tst_usermanager-tst_usermanager-pro-make_first sub-tests-tst_savemanager-tst_savemanager-pro-make_first sub-tests-tst_achievements-tst_achievements-pro-make_first  FORCE
+all: sub-fitnessQuest-pro-all sub-tests-tst_set-tst_set-pro-all sub-tests-tst_muscleprogress-tst_muscleprogress-pro-all sub-tests-tst_statistics-tst_statistics-pro-all sub-tests-tst_user-tst_user-pro-all sub-tests-tst_usermanager-tst_usermanager-pro-all sub-tests-tst_savemanager-tst_savemanager-pro-all sub-tests-tst_achievements-tst_achievements-pro-all  FORCE
+clean: sub-fitnessQuest-pro-clean sub-tests-tst_set-tst_set-pro-clean sub-tests-tst_muscleprogress-tst_muscleprogress-pro-clean sub-tests-tst_statistics-tst_statistics-pro-clean sub-tests-tst_user-tst_user-pro-clean sub-tests-tst_usermanager-tst_usermanager-pro-clean sub-tests-tst_savemanager-tst_savemanager-pro-clean sub-tests-tst_achievements-tst_achievements-pro-clean  FORCE
+distclean: sub-fitnessQuest-pro-distclean sub-tests-tst_set-tst_set-pro-distclean sub-tests-tst_muscleprogress-tst_muscleprogress-pro-distclean sub-tests-tst_statistics-tst_statistics-pro-distclean sub-tests-tst_user-tst_user-pro-distclean sub-tests-tst_usermanager-tst_usermanager-pro-distclean sub-tests-tst_savemanager-tst_savemanager-pro-distclean sub-tests-tst_achievements-tst_achievements-pro-distclean  FORCE
 	-$(DEL_FILE) Makefile
 	-$(DEL_FILE) .qmake.stash
-install_subtargets: sub-fitnessQuest-pro-install_subtargets sub-tests-tst_set-tst_set-pro-install_subtargets sub-tests-tst_muscleprogress-tst_muscleprogress-pro-install_subtargets sub-tests-tst_statistics-tst_statistics-pro-install_subtargets sub-tests-tst_user-tst_user-pro-install_subtargets sub-tests-tst_usermanager-tst_usermanager-pro-install_subtargets sub-tests-tst_savemanager-tst_savemanager-pro-install_subtargets FORCE
-uninstall_subtargets: sub-fitnessQuest-pro-uninstall_subtargets sub-tests-tst_set-tst_set-pro-uninstall_subtargets sub-tests-tst_muscleprogress-tst_muscleprogress-pro-uninstall_subtargets sub-tests-tst_statistics-tst_statistics-pro-uninstall_subtargets sub-tests-tst_user-tst_user-pro-uninstall_subtargets sub-tests-tst_usermanager-tst_usermanager-pro-uninstall_subtargets sub-tests-tst_savemanager-tst_savemanager-pro-uninstall_subtargets FORCE
+install_subtargets: sub-fitnessQuest-pro-install_subtargets sub-tests-tst_set-tst_set-pro-install_subtargets sub-tests-tst_muscleprogress-tst_muscleprogress-pro-install_subtargets sub-tests-tst_statistics-tst_statistics-pro-install_subtargets sub-tests-tst_user-tst_user-pro-install_subtargets sub-tests-tst_usermanager-tst_usermanager-pro-install_subtargets sub-tests-tst_savemanager-tst_savemanager-pro-install_subtargets sub-tests-tst_achievements-tst_achievements-pro-install_subtargets FORCE
+uninstall_subtargets: sub-fitnessQuest-pro-uninstall_subtargets sub-tests-tst_set-tst_set-pro-uninstall_subtargets sub-tests-tst_muscleprogress-tst_muscleprogress-pro-uninstall_subtargets sub-tests-tst_statistics-tst_statistics-pro-uninstall_subtargets sub-tests-tst_user-tst_user-pro-uninstall_subtargets sub-tests-tst_usermanager-tst_usermanager-pro-uninstall_subtargets sub-tests-tst_savemanager-tst_savemanager-pro-uninstall_subtargets sub-tests-tst_achievements-tst_achievements-pro-uninstall_subtargets FORCE
 
 sub-fitnessQuest-pro-debug:
 	( if not exist Makefile.fitnessQuest $(QMAKE) -o Makefile.fitnessQuest C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\fitnessQuest.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile.fitnessQuest debug
@@ -709,7 +735,10 @@ sub-tests-tst_usermanager-tst_usermanager-pro-debug:
 sub-tests-tst_savemanager-tst_savemanager-pro-debug:
 	@if not exist tests\tst_savemanager\ mkdir tests\tst_savemanager\ & if not exist tests\tst_savemanager\ exit 1
 	cd tests\tst_savemanager\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_savemanager\tst_savemanager.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile debug
-debug: sub-fitnessQuest-pro-debug sub-tests-tst_set-tst_set-pro-debug sub-tests-tst_muscleprogress-tst_muscleprogress-pro-debug sub-tests-tst_statistics-tst_statistics-pro-debug sub-tests-tst_user-tst_user-pro-debug sub-tests-tst_usermanager-tst_usermanager-pro-debug sub-tests-tst_savemanager-tst_savemanager-pro-debug
+sub-tests-tst_achievements-tst_achievements-pro-debug:
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile debug
+debug: sub-fitnessQuest-pro-debug sub-tests-tst_set-tst_set-pro-debug sub-tests-tst_muscleprogress-tst_muscleprogress-pro-debug sub-tests-tst_statistics-tst_statistics-pro-debug sub-tests-tst_user-tst_user-pro-debug sub-tests-tst_usermanager-tst_usermanager-pro-debug sub-tests-tst_savemanager-tst_savemanager-pro-debug sub-tests-tst_achievements-tst_achievements-pro-debug
 
 sub-fitnessQuest-pro-release:
 	( if not exist Makefile.fitnessQuest $(QMAKE) -o Makefile.fitnessQuest C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\fitnessQuest.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile.fitnessQuest release
@@ -731,7 +760,10 @@ sub-tests-tst_usermanager-tst_usermanager-pro-release:
 sub-tests-tst_savemanager-tst_savemanager-pro-release:
 	@if not exist tests\tst_savemanager\ mkdir tests\tst_savemanager\ & if not exist tests\tst_savemanager\ exit 1
 	cd tests\tst_savemanager\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_savemanager\tst_savemanager.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile release
-release: sub-fitnessQuest-pro-release sub-tests-tst_set-tst_set-pro-release sub-tests-tst_muscleprogress-tst_muscleprogress-pro-release sub-tests-tst_statistics-tst_statistics-pro-release sub-tests-tst_user-tst_user-pro-release sub-tests-tst_usermanager-tst_usermanager-pro-release sub-tests-tst_savemanager-tst_savemanager-pro-release
+sub-tests-tst_achievements-tst_achievements-pro-release:
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile release
+release: sub-fitnessQuest-pro-release sub-tests-tst_set-tst_set-pro-release sub-tests-tst_muscleprogress-tst_muscleprogress-pro-release sub-tests-tst_statistics-tst_statistics-pro-release sub-tests-tst_user-tst_user-pro-release sub-tests-tst_usermanager-tst_usermanager-pro-release sub-tests-tst_savemanager-tst_savemanager-pro-release sub-tests-tst_achievements-tst_achievements-pro-release
 
 sub-fitnessQuest-pro-check:
 	( if not exist Makefile.fitnessQuest $(QMAKE) -o Makefile.fitnessQuest C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\fitnessQuest.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile.fitnessQuest check
@@ -753,7 +785,10 @@ sub-tests-tst_usermanager-tst_usermanager-pro-check:
 sub-tests-tst_savemanager-tst_savemanager-pro-check:
 	@if not exist tests\tst_savemanager\ mkdir tests\tst_savemanager\ & if not exist tests\tst_savemanager\ exit 1
 	cd tests\tst_savemanager\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_savemanager\tst_savemanager.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile check
-check: sub-fitnessQuest-pro-check sub-tests-tst_set-tst_set-pro-check sub-tests-tst_muscleprogress-tst_muscleprogress-pro-check sub-tests-tst_statistics-tst_statistics-pro-check sub-tests-tst_user-tst_user-pro-check sub-tests-tst_usermanager-tst_usermanager-pro-check sub-tests-tst_savemanager-tst_savemanager-pro-check
+sub-tests-tst_achievements-tst_achievements-pro-check:
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile check
+check: sub-fitnessQuest-pro-check sub-tests-tst_set-tst_set-pro-check sub-tests-tst_muscleprogress-tst_muscleprogress-pro-check sub-tests-tst_statistics-tst_statistics-pro-check sub-tests-tst_user-tst_user-pro-check sub-tests-tst_usermanager-tst_usermanager-pro-check sub-tests-tst_savemanager-tst_savemanager-pro-check sub-tests-tst_achievements-tst_achievements-pro-check
 
 sub-fitnessQuest-pro-benchmark:
 	( if not exist Makefile.fitnessQuest $(QMAKE) -o Makefile.fitnessQuest C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\fitnessQuest.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile.fitnessQuest benchmark
@@ -775,7 +810,10 @@ sub-tests-tst_usermanager-tst_usermanager-pro-benchmark:
 sub-tests-tst_savemanager-tst_savemanager-pro-benchmark:
 	@if not exist tests\tst_savemanager\ mkdir tests\tst_savemanager\ & if not exist tests\tst_savemanager\ exit 1
 	cd tests\tst_savemanager\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_savemanager\tst_savemanager.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile benchmark
-benchmark: sub-fitnessQuest-pro-benchmark sub-tests-tst_set-tst_set-pro-benchmark sub-tests-tst_muscleprogress-tst_muscleprogress-pro-benchmark sub-tests-tst_statistics-tst_statistics-pro-benchmark sub-tests-tst_user-tst_user-pro-benchmark sub-tests-tst_usermanager-tst_usermanager-pro-benchmark sub-tests-tst_savemanager-tst_savemanager-pro-benchmark
+sub-tests-tst_achievements-tst_achievements-pro-benchmark:
+	@if not exist tests\tst_achievements\ mkdir tests\tst_achievements\ & if not exist tests\tst_achievements\ exit 1
+	cd tests\tst_achievements\ && ( if not exist Makefile $(QMAKE) -o Makefile C:\Users\tiesb\Documenten\C++\fitnessQuest\fitnessQuest\tests\tst_achievements\tst_achievements.pro -spec win32-g++ "CONFIG+=debug" "CONFIG+=qml_debug" ) && $(MAKE) -f Makefile benchmark
+benchmark: sub-fitnessQuest-pro-benchmark sub-tests-tst_set-tst_set-pro-benchmark sub-tests-tst_muscleprogress-tst_muscleprogress-pro-benchmark sub-tests-tst_statistics-tst_statistics-pro-benchmark sub-tests-tst_user-tst_user-pro-benchmark sub-tests-tst_usermanager-tst_usermanager-pro-benchmark sub-tests-tst_savemanager-tst_savemanager-pro-benchmark sub-tests-tst_achievements-tst_achievements-pro-benchmark
 install:install_subtargets  FORCE
 
 uninstall: uninstall_subtargets FORCE
