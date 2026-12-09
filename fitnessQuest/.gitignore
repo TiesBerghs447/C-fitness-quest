@@ -1,0 +1,9 @@
+build/
+**/build/
+*.user
+.qtcreator/
+*.autosave
+*.o
+*.exe
+Makefile*
+.qmake.stash

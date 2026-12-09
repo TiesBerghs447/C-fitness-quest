@@ -1,0 +1,280 @@
+# Fitness Quest
+
+Een Qt Widgets-applicatie (C++17) om krachttraining en cardio bij te houden. Je logt workouts, sets en
+oefeningen, de app berekent calorieën, XP en welke spieren je hebt getraind, en beloont je met levels
+en achievements. Eindopdracht C++.
+
+> **Status (tussentijdse stand):** het domeinmodel, de berekeningen, accounts, opslag en achievements
+> werken en zijn getest met unit tests. De grafische interface (inloggen, workout invoeren, body map)
+> is nog in aanbouw.
+
+## Inhoud
+
+1. [Functies](#functies)
+2. [Bouwen vanaf nul (build manual)](#bouwen-vanaf-nul-build-manual)
+3. [Tests draaien](#tests-draaien)
+4. [Projectstructuur](#projectstructuur)
+5. [UML-klassendiagram](#uml-klassendiagram)
+6. [Ontwerpkeuzes](#ontwerpkeuzes)
+7. [Vereisten en waar ze staan](#vereisten-en-waar-ze-staan)
+8. [Git-werkwijze](#git-werkwijze)
+9. [Nog te doen](#nog-te-doen)
+
+## Functies
+
+| Onderdeel | Status |
+|---|---|
+| Oefeningen: kracht (sets, reps, gewicht, RPE) en cardio (duur, afstand, hartslag) | klaar |
+| Calorieën en XP per oefening (polymorfisme) | klaar |
+| Volume, geschatte 1RM (Epley) per set | klaar |
+| Spierbelasting per spier over meerdere workouts (`Statistics`, `MuscleProgress`) | klaar |
+| Accounts met gehasht wachtwoord (SHA-256 + salt), inloggen en uitloggen | klaar |
+| Opslaan en laden van gebruikers in JSON (`SaveManager`) | klaar |
+| Levels, XP en achievements | klaar (basis) |
+| Grafische interface met body map | in aanbouw |
+| Aanbevelingen voor de volgende training | gepland |
+
+## Bouwen vanaf nul (build manual)
+
+Het project is te bouwen op een schone pc met alleen Qt.
+
+### Wat je nodig hebt
+
+- **Qt 6.11.2** met de kit **MinGW 64-bit** (Windows), geïnstalleerd via de Qt Online Installer.
+  Kies bij het installeren: *Qt 6.11.2 → MinGW 64-bit* en onder *Developer and Designer Tools* de
+  bijbehorende *MinGW*-compiler en *Qt Creator*.
+- **Git** om het project te downloaden.
+- Een compiler met C++17-ondersteuning (zit bij de MinGW-kit).
+
+### Stappen
+
+1. Download het project:
+   ```bash
+   git clone <URL-van-deze-repository>
+   cd fitnessQuest
+   ```
+2. Open **Qt Creator** en kies *File → Open File or Project…*.
+3. Open `fitnessQuest.pro` (alleen de app) of `fitnessQuestAll.pro` (de app **en** alle tests).
+4. Kies bij *Configure Project* de kit **Desktop Qt 6.11.2 MinGW 64-bit** en klik *Configure Project*.
+5. Bouw met **Ctrl+B** (of de hamer linksonder).
+6. Start de app met **Ctrl+R** (de groene pijl).
+
+### Bouwen zonder Qt Creator (command line)
+
+Vanuit een terminal waarin de Qt-omgeving staat (bijvoorbeeld *Qt 6.11.2 (MinGW 64-bit)* uit het startmenu):
+
+```bash
+mkdir build && cd build
+qmake ../fitnessQuest.pro
+mingw32-make
+./debug/FitnessQuest.exe
+```
+
+### Veelvoorkomende problemen
+
+- **Menu is grijs / "no kit"**: ga naar *Projects* en selecteer een kit, klik *Configure Project*.
+- **`'xxx.moc' file not found`**: dit verdwijnt na het bouwen. Het bestand wordt dan gegenereerd.
+- **Rare linkfouten na het toevoegen van een bestand**: *Build → Run qmake* en daarna *Rebuild All*.
+
+## Tests draaien
+
+Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuestAll.pro` of open één
+`.pro` en druk op **Ctrl+R**; de uitkomst staat onder *Test Results* / *Application Output*.
+
+| Test | Wat wordt getest |
+|---|---|
+| `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht |
+| `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
+| `tst_statistics` | spierbelasting over workouts en oefeningen |
+| `tst_user` | wachtwoord hashen en controleren, account terugladen |
+| `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
+| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering) |
+| `tst_achievements` | wanneer een achievement wordt ontgrendeld |
+
+## Projectstructuur
+
+```
+fitnessQuest/
+├── fitnessQuest.pro          app
+├── fitnessQuestAll.pro       app + alle tests
+├── main.cpp                  start alleen de QApplication en het hoofdvenster
+├── src/
+│   ├── models/               gegevens: Set, Workout, User, ExerciseDefinition, Statistics, ...
+│   ├── exercises/            Exercise (abstract), StrengthExercise, CardioExercise
+│   ├── managers/             UserManager, SaveManager
+│   ├── achievements/         Achievements
+│   └── ui/                   MainWindow
+└── tests/                    één Qt Test-project per onderdeel
+```
+
+Alles zit in de namespace `fq`.
+
+## UML-klassendiagram
+
+```mermaid
+classDiagram
+    class Exercise {
+        <<abstract>>
+        -shared_ptr~const ExerciseDefinition~ definition
+        -int durationMinutes
+        +getName() string
+        +getDurationMinutes() int
+        +getDefinition() ExerciseDefinition&
+        +calculateCalories(double)* double
+        +calculateXP(double)* int
+    }
+    class StrengthExercise {
+        -vector~Set~ sets
+        +addSet(Set)
+        +getTotalVolume(double) double
+        +calculateCalories(double) double
+        +calculateXP(double) int
+    }
+    class CardioExercise {
+        -double distanceKm
+        -uint8_t avgHeartRate
+        +calculateCalories(double) double
+        +calculateXP(double) int
+    }
+    class Set {
+        -double weightKg
+        -uint8_t reps
+        -uint8_t rpe
+        +getVolume(double) double
+        +getEstimated1RM(double) double
+    }
+    class ExerciseDefinition {
+        -string name
+        -ExerciseCategory category
+        -map~Muscle,double~ muscleActivation
+        -double metValue
+    }
+    class Workout {
+        -vector~shared_ptr~Exercise~~ exercises
+        -QDate date
+        +getTotalCalories(double) double
+        +getTotalXP(double) int
+    }
+    class User {
+        -string username
+        -string passwordHash
+        -string salt
+        -int level
+        -int xp
+        -int streak
+        +checkPassword(string) bool
+        +addXP(int)
+        +addWorkout(shared_ptr~Workout~)
+    }
+    class UserManager {
+        -vector~unique_ptr~User~~ users
+        -User* currentUser
+        +registerUser() bool
+        +login() bool
+        +logout()
+        +saveToFile(QString) bool
+        +loadFromFile(QString) bool
+    }
+    class SaveManager {
+        +saveUsers(users, path)$ bool
+        +loadUsers(users, path)$ bool
+    }
+    class Statistics {
+        +calculateMuscleProgress(workouts, bodyWeight) map
+    }
+    class MuscleProgress {
+        -Muscle muscle
+        -double totalLoad
+        -int setCount
+        -QDate lastTrained
+        +addLoad(double, QDate)
+    }
+    class Achievements {
+        +getUnlocked(User)$ vector~string~
+    }
+    class MainWindow
+
+    Exercise <|-- StrengthExercise : erft
+    Exercise <|-- CardioExercise : erft
+    StrengthExercise *-- Set : compositie
+    Exercise o-- ExerciseDefinition : aggregatie
+    Workout o-- Exercise : aggregatie
+    User o-- Workout : aggregatie
+    UserManager *-- User : bezit
+    UserManager ..> SaveManager : gebruikt
+    Statistics ..> Workout : leest
+    Statistics ..> MuscleProgress : maakt
+    Achievements ..> User : leest
+    MainWindow ..> UserManager : gebruikt
+```
+
+## Ontwerpkeuzes
+
+- **Abstracte basisklasse `Exercise`.** `Workout` werkt alleen met `Exercise` en roept `calculateCalories` en
+  `calculateXP` aan. Kracht rekent op volume, cardio op afstand of duur. Een nieuwe soort oefening vraagt
+  geen aanpassing in `Workout` (dynamisch polymorfisme).
+- **Oefeningen delen een `ExerciseDefinition`** (naam, spieren, MET-waarde) via `shared_ptr<const ...>`. De
+  gegevens staan op één plek en een oefening kan ze nooit wijzigen.
+- **Compositie en aggregatie.** `StrengthExercise` bezit zijn `Set`s by value (compositie). `Workout` deelt zijn
+  oefeningen met `shared_ptr` (aggregatie).
+- **Encapsulation.** Velden zijn `private`. Kindklassen gebruiken getters van de basisklasse.
+- **Wachtwoorden worden nooit bewaard.** Alleen een SHA-256-hash met een willekeurige salt per gebruiker.
+- **`UserManager` is een `QObject`** met signalen (`userLoggedIn`, `userLoggedOut`) zodat de UI kan reageren
+  zonder dat `UserManager` de UI kent.
+- **Opslag in JSON** via `QJsonDocument` en `QFile`. Een ontbrekend bestand is normaal (eerste start), een kapot
+  bestand geeft een `std::runtime_error`.
+
+## Vereisten en waar ze staan
+
+In de code staat bij elke vereiste een comment `// Vereiste X: <tekst van de opdracht>` met uitleg.
+Zoek in de code met Ctrl+F op `Vereiste X`.
+
+| Vereiste | Plek (voorbeeld) |
+|---|---|
+| 1 Klassendiagram | [UML-klassendiagram](#uml-klassendiagram) in deze README |
+| 2 Abstractie | `Exercise.h` |
+| 3 Encapsulation | `Exercise.h`, `Set.cpp`, `User.h`, `StrengthExercise.h` |
+| 4 Inheritance | `CardioExercise.h`, `StrengthExercise.h` |
+| 5 Polymorfisme | `Workout.cpp`, `CardioExercise.cpp`, `StrengthExercise.cpp` |
+| 6 Compositie | `StrengthExercise.h` (`vector<Set>`) |
+| 7, 8, 9 Basisklasse, abstract, virtual | `Exercise.h` |
+| 10 Geen OOP-fouten | zie hele project; virtuele destructor, geen publieke velden |
+| 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h` |
+| 13 Include guards | alle headers |
+| 21, 22 Default- en parameterconstructors | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
+| 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
+| 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
+| 26 Constructor forwarding | `CardioExercise.cpp` |
+| 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp` |
+| 28 `this` | `Set.cpp`, `User.h` |
+| 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
+| 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h` |
+| 33 Inline | `Set.h` |
+| 36 Namespaces | alles in `fq` |
+| 37 Zuinige types | `Set.h`, `CardioExercise.h` (`uint8_t`) |
+| 38, 39 Const referenties | `Statistics.cpp`, `Workout.h`, `User.h`, `SaveManager.cpp` |
+| 40 Smart pointers | `shared_ptr` in `Workout.h`/`Exercise.h`, `unique_ptr` in `UserManager.h` |
+| 41, 42 new en delete | `mainwindow.cpp`, `UserManager.cpp` |
+| 43 Call-by-reference | `SaveManager.cpp`, `Achievements.cpp` |
+| 44 String class | `User.h` |
+| 45 Container | `StrengthExercise.h`, `Statistics.cpp`, `Achievements.cpp` |
+| 46 `nullptr` | `UserManager.cpp` |
+| 47 File-I/O | `SaveManager.cpp` |
+| 48 Exceptions | `Set.cpp`, `SaveManager.cpp` |
+| 49 Lambda | `Achievements.cpp` |
+| 51 Eigen Qt-klasse | `UserManager.h` |
+| 52 Signals/slots | `UserManager.cpp` |
+| 53 Unit tests | `tests/` |
+
+## Git-werkwijze
+
+- Kleine, regelmatige commits (ongeveer wekelijks of vaker), met een duidelijke boodschap.
+- Alleen broncode, `.pro`-bestanden, tests en documentatie staan in git.
+  `build/`, `*.user`, `.qtcreator/` en `*.autosave` staan in `.gitignore`.
+
+## Nog te doen
+
+- Grafische interface: inloggen, workout invoeren, statistieken en body map.
+- Meer oefeningen in `ExerciseDatabase`.
+- Aanbevelingen voor de volgende training (`RecommendationEngine`).
+- Kopieerconstructors, template, friend, threads (zie vereistenlijst).
