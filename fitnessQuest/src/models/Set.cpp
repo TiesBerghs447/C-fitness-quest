@@ -29,28 +29,6 @@ Set::Set(double weightKg, std::uint8_t reps, std::uint8_t rpe)
     setWeightKg(weightKg);
 }
 
-// Vereiste 3: useful and correct encapsulation (explain why)
-// weightKg, reps en rpe zijn private. Alleen Set zelf bepaalt welke waarden erin komen,
-// zodat een set nooit een ongeldige toestand krijgt (bijvoorbeeld een negatief gewicht).
-// Andere klassen lezen de waarden via de getters en kunnen ze niet direct aanpassen.
-// Vereiste 32: useful getters and setters for member variables
-// De getters geven de waarden alleen-lezen vrij (const). De setter controleert eerst de waarde.
-
-double Set::getWeightKg() const
-{
-    return weightKg;
-}
-
-std::uint8_t Set::getReps() const
-{
-    return reps;
-}
-
-std::uint8_t Set::getRpe() const
-{
-    return rpe;
-}
-
 // Vereiste 48: useful exception handling
 // Een negatief gewicht bestaat niet. In plaats van de fout stilzwijgend te negeren,
 // gooit de setter een std::invalid_argument, zodat de aanroeper (bv. de UI) het kan opvangen

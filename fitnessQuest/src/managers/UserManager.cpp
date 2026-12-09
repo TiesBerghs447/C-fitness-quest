@@ -34,7 +34,7 @@ User* UserManager::getCurrentUser() const
 // omdat hij alleen kijkt en niets bezit.
 // Vereiste 41: dynamic memory allocation (new)
 // Een User wordt met new op de heap aangemaakt zodat hij blijft bestaan buiten deze functie.
-bool fq::UserManager::registerUser(const std::string& username, const std::string& password,
+bool UserManager::registerUser(const std::string& username, const std::string& password,
                                double weight, double height)
 {
     if (username.empty() || password.empty() || findUser(username) != nullptr)

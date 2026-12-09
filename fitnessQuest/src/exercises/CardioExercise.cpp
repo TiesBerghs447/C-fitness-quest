@@ -46,9 +46,8 @@ std::uint8_t CardioExercise::getAvgHeartRate() const
 // Exercise-pointer in Workout. Hier wordt dus de cardio-versie aangeroepen.
 double CardioExercise::calculateCalories(double bodyWeightKg) const
 {
-    return definition->getMetValue() * bodyWeightKg * (durationMinutes / 60);
+    return getDefinition().getMetValue() * bodyWeightKg * (getDurationMinutes() / 60.0);
 }
-
 // Vereiste 5: useful and correct polymorphism (explain why)
 // Cardio verdient XP op afstand (20 XP per km) of, zonder afstand, op de duur in minuten.
 // Kracht rekent op volume. Workout vraagt alleen "hoeveel XP?" en elk type antwoordt anders.
@@ -58,8 +57,8 @@ int CardioExercise::calculateXP(double) const
 {
     if(distanceKm > 0)
     {
-        return (distanceKm * 20);
+        return static_cast<int>(distanceKm * 20);
     }
-    return durationMinutes;
+    return getDurationMinutes();
 }
 }

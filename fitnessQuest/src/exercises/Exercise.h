@@ -23,7 +23,10 @@ class ExerciseDefinition;
 // hoe kracht of cardio hun calorieën berekenen.
 class Exercise
 {
-protected:
+    // Vereiste 3: useful and correct encapsulation
+    // definition en durationMinutes zijn private: kindklassen gebruiken getDefinition() en
+    // getDurationMinutes() in plaats van rechtstreeks in de data van de basisklasse te werken.
+private:
     // Vereiste 40: 2 useful and correct smart pointers
     // shared_ptr: veel oefeningen delen dezelfde definitie uit de database, en het geheugen wordt
     // vanzelf vrijgegeven als niemand hem meer gebruikt. const: een oefening mag de definitie nooit wijzigen.

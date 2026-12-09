@@ -14,7 +14,7 @@ ExerciseDefinition ExerciseDatabase::createBenchPress()
         0.0,
         true,
         "barbell",
-        "discription for bench press");
+        "Barbell bench press voor de borst");
 
     exercise.addMuscleActivation(
         Muscle::MiddleChest,
@@ -48,7 +48,7 @@ ExerciseDefinition ExerciseDatabase::createInclineBenchPress()
         0.0,
         true,
         "barbell",
-        "discriprion for incline bench");
+        "Barbell bench press op een schuine bank");
 
     exercise.addMuscleActivation(
         Muscle::UpperChest,

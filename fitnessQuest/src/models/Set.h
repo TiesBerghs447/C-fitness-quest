@@ -28,9 +28,14 @@ public:
     // Vereiste 30: default values in function definition
     // rpe heeft standaard waarde 0 ("niet ingevuld"), dus Set(80, 10) werkt zonder rpe.
     Set(double weightKg, std::uint8_t reps, std::uint8_t rpe = 0);
-    double getWeightKg() const;
-    std::uint8_t getReps() const;
-    std::uint8_t getRpe() const;
+
+    // Vereiste 33: correct usage of inline function
+    // Deze getters zijn één regel en worden heel vaak aangeroepen. Inline in de header laat de
+    // compiler de aanroep vervangen door de waarde zelf, dat is sneller dan een echte functie-aanroep.
+    inline double getWeightKg() const { return weightKg; }
+    inline std::uint8_t getReps() const { return reps; }
+    inline std::uint8_t getRpe() const { return rpe; }
+
     void setWeightKg(double weightKg);
     double getVolume(double bodyweightLoadKg = 0.0) const;
     double getEstimated1RM(double bodyweightLoadKg = 0.0) const;

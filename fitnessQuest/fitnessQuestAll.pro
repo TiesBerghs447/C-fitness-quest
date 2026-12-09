@@ -1,3 +1,8 @@
 TEMPLATE = subdirs
-SUBDIRS += FitnessQuest.pro \
-           tests/tst_set/tst_set.pro
+SUBDIRS += \
+    fitnessQuest.pro \
+    tests/tst_set/tst_set.pro \
+    tests/tst_muscleprogress/tst_muscleprogress.pro \
+    tests/tst_statistics/tst_statistics.pro \
+    tests/tst_user/tst_user.pro \
+    tests/tst_usermanager/tst_usermanager.pro

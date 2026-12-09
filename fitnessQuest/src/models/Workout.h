@@ -15,8 +15,7 @@ private:
     // Vereiste 40: 2 useful and correct smart pointers
     // shared_ptr<Exercise>: de workout en de gebruiker (UI) delen dezelfde oefening, en de
     // oefening wordt vanzelf vrijgegeven als niemand hem meer gebruikt.
-    // Vereiste 6: useful and correct object composition (explain why)
-    // Een Workout bestaat uit Exercises: zonder workout is er geen geregistreerde oefening.
+    // Dit is gedeeld bezit (aggregatie): een Exercise kan ook buiten de Workout blijven bestaan.
     std::vector<std::shared_ptr<Exercise>> exercises;
     QDate date;
 

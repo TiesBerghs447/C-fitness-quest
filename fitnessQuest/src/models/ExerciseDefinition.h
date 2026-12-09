@@ -61,6 +61,9 @@ public:
 
     std::string getDescription() const;
 
+    // Vereiste 39: at least 4 useful const references for functions
+    // Geeft een const referentie naar de map terug: Statistics leest de spierverdeling zonder
+    // kopie en kan hem niet aanpassen.
     void addMuscleActivation(
         Muscle muscle,
         double percentage);

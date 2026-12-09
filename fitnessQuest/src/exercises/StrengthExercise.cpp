@@ -34,9 +34,9 @@ double StrengthExercise::getTotalVolume(double bodyWeightKg) const
 }
 double StrengthExercise::bodyweightLoad(double bodyWeightKg) const
 {
-    if(definition->isBodyweightExercise())
+    if(getDefinition().isBodyweightExercise())
     {
-        return bodyWeightKg * definition->getBodyweightPercentage();
+        return bodyWeightKg * getDefinition().getBodyweightPercentage();
     }else return 0.0;
 }
 
@@ -57,9 +57,9 @@ int StrengthExercise::calculateXP(double bodyWeightKg) const
 double StrengthExercise::calculateCalories(double bodyWeightKg) const
 {
     double minutes = 0.0;
-    if (durationMinutes > 0)
+    if (getDurationMinutes() > 0)
     {
-        minutes = durationMinutes;      // ingevulde duur
+        minutes = getDurationMinutes();      // ingevulde duur
     }
     else
     {
