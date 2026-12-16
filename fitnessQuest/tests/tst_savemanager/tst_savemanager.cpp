@@ -1,6 +1,11 @@
 #include <QtTest>
 #include <QTemporaryDir>
 #include <stdexcept>
+#include <memory>
+
+#include "Workout.h"
+#include "StrengthExercise.h"
+#include "ExerciseDatabase.h"
 #include "SaveManager.h"
 
 class TstSaveManager : public QObject
@@ -10,6 +15,7 @@ private slots:
     void savedUsersComeBackAfterLoading();
     void missingFileReturnsFalse();
     void corruptFileThrows();
+    void savedWorkoutsComeBackAfterLoading();
 };
 
 // Opslaan en daarna laden moet dezelfde gebruiker teruggeven, en het wachtwoord moet nog werken.
@@ -59,6 +65,48 @@ void TstSaveManager::corruptFileThrows()
 
     std::vector<std::unique_ptr<fq::User>> users;
     QVERIFY_THROWS_EXCEPTION(std::runtime_error, fq::SaveManager::loadUsers(users, path));
+}
+
+// Roundtrip: een gebruiker met een workout wordt opgeslagen en teruggeladen. Datum, oefening en set
+// moeten daarna nog hetzelfde zijn. Dit test workoutToJson en workoutFromJson samen.
+void TstSaveManager::savedWorkoutsComeBackAfterLoading()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("users.json");
+
+    // Opbouwen van binnen naar buiten: set, oefening, workout, gebruiker.
+    auto exercise = std::make_shared<fq::StrengthExercise>(
+        std::make_shared<const fq::ExerciseDefinition>(fq::ExerciseDatabase::createBenchPress()));
+    exercise->addSet(fq::Set(80.0, 10, 8));
+
+    auto workout = std::make_shared<fq::Workout>(QDate(2026, 12, 16));
+    workout->addExercise(exercise);
+
+    std::vector<std::unique_ptr<fq::User>> original;
+    original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
+    original[0]->addWorkout(workout);
+
+    QVERIFY(fq::SaveManager::saveUsers(original, path));
+
+    std::vector<std::unique_ptr<fq::User>> loaded;
+    QVERIFY(fq::SaveManager::loadUsers(loaded, path));
+
+    QCOMPARE(loaded.size(), std::size_t(1));
+    QCOMPARE(loaded[0]->getWorkoutCount(), 1);
+
+    auto loadedWorkout = loaded[0]->getWorkouts()[0];
+    QCOMPARE(loadedWorkout->getDate(), QDate(2026, 12, 16));
+    QCOMPARE(loadedWorkout->getExerciseCount(), 1);
+
+    // De oefening in de workout is een Exercise. Voor de sets hebben we een StrengthExercise nodig,
+    // dus we zetten hem om. Is het geen StrengthExercise, dan geeft de cast nullptr en faalt de test.
+    auto loadedExercise = std::dynamic_pointer_cast<fq::StrengthExercise>(loadedWorkout->getExercises()[0]);
+    QVERIFY(loadedExercise != nullptr);
+    QCOMPARE(loadedExercise->getName(), std::string("Bench Press"));
+
+    const std::vector<fq::Set>& sets = loadedExercise->getSets();
+    QCOMPARE(sets.size(), std::size_t(1));
+    QVERIFY(sets[0] == fq::Set(80.0, 10, 8));
 }
 
 QTEST_APPLESS_MAIN(TstSaveManager)

@@ -175,6 +175,10 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
         user->setLevel(object["level"].toInt(1));
         user->setXP(object["xp"].toInt());
         user->setStreak(object["streak"].toInt());
+        for (const QJsonValue& workoutValue : object["workouts"].toArray())
+        {
+            user->addWorkout(workoutFromJson(workoutValue.toObject()));
+        }
         users.push_back(std::move(user));
     }
     return true;

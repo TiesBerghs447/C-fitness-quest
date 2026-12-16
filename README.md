@@ -92,7 +92,7 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 | `tst_statistics` | spierbelasting over workouts en oefeningen, en dat de thread-versie hetzelfde uitrekent |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering) |
+| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip) |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld |
 
 ## Projectstructuur
