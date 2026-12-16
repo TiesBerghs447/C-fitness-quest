@@ -15,6 +15,8 @@ class QDoubleSpinBox;
 class QSpinBox;
 class QPushButton;
 class QListWidget;
+class QLabel;
+class QTimer;
 
 namespace fq
 {
@@ -35,6 +37,8 @@ signals:
 private slots:
     void onAddSetClicked();
     void onSaveClicked();
+    void onStartClicked();
+    void onTimerTick();
 
 private:
     QComboBox* exerciseCombo;
@@ -44,6 +48,11 @@ private:
     QPushButton* addSetButton;
     QListWidget* setList;
     QPushButton* saveButton;
+    QLabel* timerLabel;
+    QPushButton* startButton;
+    QTimer* timer;
+    int elapsedSeconds = 0;
+    void updateTimerLabel();
     std::vector<ExerciseDefinition> definitions;
     std::shared_ptr<Workout> workout;
     std::shared_ptr<StrengthExercise> currentExercise;

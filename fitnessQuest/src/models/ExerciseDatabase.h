@@ -1,6 +1,9 @@
 #ifndef EXERCISEDATABASE_H
 #define EXERCISEDATABASE_H
 
+#include <initializer_list>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "ExerciseDefinition.h"
@@ -15,13 +18,17 @@ public:
 
     static ExerciseDefinition createInclineBenchPress();
 
-    static ExerciseDefinition createDeadlift();
-
-    static ExerciseDefinition createSquat();
-
-    static ExerciseDefinition createPullUp();
-
     static std::vector<ExerciseDefinition> getAllExercises();
+
+private:
+    static ExerciseDefinition make(const std::string& name,
+                                   ExerciseCategory category,
+                                   bool bodyweightExercise,
+                                   double bodyweightPercentage,
+                                   bool canAddExternalWeight,
+                                   const std::string& equipment,
+                                   const std::string& description,
+                                   std::initializer_list<std::pair<Muscle, double>> muscles);
 };
 }
 

@@ -33,7 +33,7 @@ en achievements. Eindopdracht C++.
 | Levels, XP en achievements | klaar (basis) |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
-| Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, XP krijgen na opslaan) | klaar |
+| Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, timer met de duur, XP krijgen na opslaan) | klaar |
 | Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -294,6 +294,6 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 ## Nog te doen
 
 - Grafische interface: statistieken en body map (inloggen, uitloggen en workout invoeren zijn klaar).
-- Meer oefeningen in `ExerciseDatabase`.
+- Cardio-oefeningen in `ExerciseDatabase` (er zijn nu 29 krachtoefeningen).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
 - Bug ticket (54, 55), externe library (58), hardware (59) en OpenGL (57), zie vereistenlijst.
