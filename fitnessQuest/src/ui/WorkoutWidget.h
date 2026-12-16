@@ -1,0 +1,53 @@
+#ifndef WORKOUTWIDGET_H
+#define WORKOUTWIDGET_H
+
+#include <memory>
+#include <vector>
+
+#include <QWidget>
+
+#include "ExerciseDefinition.h"
+#include "StrengthExercise.h"
+#include "Workout.h"
+
+class QComboBox;
+class QDoubleSpinBox;
+class QSpinBox;
+class QPushButton;
+class QListWidget;
+
+namespace fq
+{
+// Vereiste 51: useful Qt class (self made)
+// Eigen Qt-klasse voor het invoeren van een workout. Hij erft van QWidget, dus hij is een
+// scherm dat het hoofdvenster in de stack kan zetten.
+class WorkoutWidget : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit WorkoutWidget(QWidget* parent = nullptr);
+
+signals:
+    // Het scherm weet niets van gebruikers: het meldt alleen dat er een workout klaar is.
+    void workoutSaved(std::shared_ptr<Workout> workout);
+
+private slots:
+    void onAddSetClicked();
+    void onSaveClicked();
+
+private:
+    QComboBox* exerciseCombo;
+    QDoubleSpinBox* weightEdit;
+    QSpinBox* repsEdit;
+    QSpinBox* rpeEdit;
+    QPushButton* addSetButton;
+    QListWidget* setList;
+    QPushButton* saveButton;
+    std::vector<ExerciseDefinition> definitions;
+    std::shared_ptr<Workout> workout;
+    std::shared_ptr<StrengthExercise> currentExercise;
+    int currentIndex = -1;
+};
+}
+#endif // WORKOUTWIDGET_H

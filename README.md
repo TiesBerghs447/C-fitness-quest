@@ -5,8 +5,8 @@ oefeningen, de app berekent calorieën, XP en welke spieren je hebt getraind, en
 en achievements. Eindopdracht C++.
 
 > **Status (tussentijdse stand):** het domeinmodel, de berekeningen, accounts, opslag en achievements
-> werken en zijn getest met unit tests. De grafische interface (inloggen, workout invoeren, body map)
-> is nog in aanbouw.
+> werken en zijn getest met unit tests. De grafische interface is begonnen: er is een werkend inlog- en
+> registreerscherm. Workout invoeren, statistieken en de body map zijn nog in aanbouw.
 
 ## Inhoud
 
@@ -32,7 +32,9 @@ en achievements. Eindopdracht C++.
 | Opslaan en laden van gebruikers in JSON (`SaveManager`) | klaar |
 | Levels, XP en achievements | klaar (basis) |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
-| Grafische interface met body map | in aanbouw |
+| Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
+| Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, XP krijgen na opslaan) | klaar |
+| Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
 ## Bouwen vanaf nul (build manual)
@@ -106,7 +108,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager
     │   ├── achievements/     Achievements
-    │   └── ui/               MainWindow
+    │   └── ui/               MainWindow, LoginWidget, WorkoutWidget
     └── tests/                één Qt Test-project per onderdeel
 ```
 
@@ -269,17 +271,18 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 37 Zuinige types | `Set.h`, `CardioExercise.h` (`uint8_t`) |
 | 38, 39 Const referenties | `Statistics.cpp`, `Workout.h`, `User.h`, `SaveManager.cpp` |
 | 40 Smart pointers | `shared_ptr` in `Workout.h`/`Exercise.h`, `unique_ptr` in `UserManager.h` |
-| 41, 42 new en delete | `mainwindow.cpp`, `UserManager.cpp` |
-| 43 Call-by-reference | `SaveManager.cpp`, `Achievements.cpp` |
+| 41, 42 new en delete | `mainwindow.cpp`, `UserManager.cpp`, `LoginWidget.cpp` (kinderen worden door Qt opgeruimd) |
+| 43 Call-by-reference | `SaveManager.cpp`, `Achievements.cpp`, `LoginWidget.h` (`UserManager&`) |
 | 44 String class | `User.h` |
-| 45 Container | `StrengthExercise.h`, `Statistics.cpp`, `Achievements.cpp` |
-| 46 `nullptr` | `UserManager.cpp` |
-| 47 File-I/O | `SaveManager.cpp` |
-| 48 Exceptions | `Set.cpp`, `SaveManager.cpp` |
+| 45 Container | `StrengthExercise.h`, `Statistics.cpp`, `Achievements.cpp`, `WorkoutWidget.h` (`vector<ExerciseDefinition>`) |
+| 46 `nullptr` | `UserManager.cpp`, `mainwindow.cpp` (`onWorkoutSaved`) |
+| 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
+| 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
 | 49 Lambda | `Achievements.cpp` |
-| 51 Eigen Qt-klasse | `UserManager.h` |
+| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
-| 52 Signals/slots | `UserManager.cpp` |
+| 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `mainwindow.cpp` |
+| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` (workout invoeren), `mainwindow.cpp` (welkomstscherm met uitlogknop) |
 | 53 Unit tests | `tests/` |
 
 ## Git-werkwijze
@@ -290,7 +293,8 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 ## Nog te doen
 
-- Grafische interface: inloggen, workout invoeren, statistieken en body map.
+- Workouts bewaren in `users.json` (nu worden alleen XP en level bewaard).
+- Grafische interface: statistieken en body map (inloggen, uitloggen en workout invoeren zijn klaar).
 - Meer oefeningen in `ExerciseDatabase`.
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
 - Bug ticket (54, 55), externe library (58), hardware (59) en OpenGL (57), zie vereistenlijst.

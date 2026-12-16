@@ -1,12 +1,13 @@
-#include "qmainwindow.h"
+#include "WorkoutWidget.h"
+#include "mainwindow.h"
 #include <QApplication>
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    app.setApplicationName("FitnessQuest");   // bepaalt de map waarin de gebruikers worden bewaard
 
-    QMainWindow w;
-
+    fq::MainWindow w;
     w.show();
 
     return app.exec();
