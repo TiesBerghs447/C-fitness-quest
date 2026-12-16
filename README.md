@@ -34,6 +34,7 @@ en achievements. Eindopdracht C++.
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
 | Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, timer met de duur, XP krijgen na opslaan) | klaar |
+| Oefeningen zoeken op naam en spiergroep (`ExerciseSearchDialog`) | klaar |
 | Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -108,7 +109,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager
     │   ├── achievements/     Achievements
-    │   └── ui/               MainWindow, LoginWidget, WorkoutWidget
+    │   └── ui/               MainWindow, LoginWidget, WorkoutWidget, ExerciseSearchDialog
     └── tests/                één Qt Test-project per onderdeel
 ```
 
@@ -279,10 +280,10 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
 | 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
 | 49 Lambda | `Achievements.cpp` |
-| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h` |
+| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
-| 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `mainwindow.cpp` |
-| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` (workout invoeren), `mainwindow.cpp` (welkomstscherm met uitlogknop) |
+| 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
+| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` (workout invoeren), `ExerciseSearchDialog.cpp` (zoeken op naam en spiergroep), `mainwindow.cpp` (welkomstscherm met uitlogknop) |
 | 53 Unit tests | `tests/` |
 
 ## Git-werkwijze

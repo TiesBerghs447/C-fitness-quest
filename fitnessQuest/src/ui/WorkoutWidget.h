@@ -10,7 +10,6 @@
 #include "StrengthExercise.h"
 #include "Workout.h"
 
-class QComboBox;
 class QDoubleSpinBox;
 class QSpinBox;
 class QPushButton;
@@ -39,9 +38,11 @@ private slots:
     void onSaveClicked();
     void onStartClicked();
     void onTimerTick();
+    void onSearchClicked();
 
 private:
-    QComboBox* exerciseCombo;
+    QLabel* exerciseLabel;       // toont de gekozen oefening
+    int selectedIndex = 0;       // plek van de gekozen oefening in definitions
     QDoubleSpinBox* weightEdit;
     QSpinBox* repsEdit;
     QSpinBox* rpeEdit;
@@ -57,6 +58,7 @@ private:
     std::shared_ptr<Workout> workout;
     std::shared_ptr<StrengthExercise> currentExercise;
     int currentIndex = -1;
+    QPushButton* searchButton;
 };
 }
 #endif // WORKOUTWIDGET_H

@@ -1,7 +1,7 @@
 #include "WorkoutWidget.h"
 #include "ExerciseDatabase.h"
+#include "ExerciseSearchDialog.h"
 
-#include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QLabel>
@@ -19,13 +19,13 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     : QWidget(parent)
 {
     // Vereiste 45: useful container class
-    // getAllExercises() geeft een std::vector terug. We lopen er doorheen en zetten elke naam in de keuzelijst.
-    exerciseCombo = new QComboBox(this);
+    // getAllExercises() geeft een std::vector terug. De eerste oefening is de standaardkeuze;
+    // een andere oefening kies je met de zoekknop.
     definitions = ExerciseDatabase::getAllExercises();
-
-    for (const ExerciseDefinition& exercise : definitions)
+    exerciseLabel = new QLabel(this);
+    if (!definitions.empty())
     {
-        exerciseCombo->addItem(QString::fromStdString(exercise.getName()));
+        exerciseLabel->setText(QString::fromStdString(definitions.front().getName()));
     }
 
     // Vereiste 40: 2 useful and correct smart pointers
@@ -54,9 +54,10 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     timerLabel = new QLabel("00:00:00", this);
     startButton = new QPushButton("Start workout", this);
     timer = new QTimer(this);
+    searchButton = new QPushButton("Oefening zoeken", this);
 
     auto* form = new QFormLayout();
-    form->addRow("Oefening", exerciseCombo);
+    form->addRow("Oefening", exerciseLabel);
     form->addRow("Gewicht", weightEdit);
     form->addRow("Herhalingen", repsEdit);
     form->addRow("RPE (0-10)", rpeEdit);
@@ -66,6 +67,7 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     layout->addWidget(startButton);
     layout->addWidget(new QLabel("Workout invoeren", this));
     layout->addLayout(form);
+    layout->addWidget(searchButton);
     layout->addWidget(addSetButton);
 
     // Vereiste 52: useful usage of signals/slots
@@ -78,12 +80,13 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     connect(saveButton, &QPushButton::clicked, this, &WorkoutWidget::onSaveClicked);
     connect(startButton, &QPushButton::clicked, this, &WorkoutWidget::onStartClicked);
     connect(timer, &QTimer::timeout, this, &WorkoutWidget::onTimerTick);
+    connect(searchButton, &QPushButton::clicked, this, &WorkoutWidget::onSearchClicked);
 }
 
 void WorkoutWidget::onAddSetClicked()
 {
-    int index = exerciseCombo->currentIndex();
-    if (index < 0)
+    int index = selectedIndex;
+    if (index < 0 || static_cast<size_t>(index) >= definitions.size())
     {
         return;
     }
@@ -105,7 +108,7 @@ void WorkoutWidget::onAddSetClicked()
     currentExercise->addSet(set);
 
     setList->addItem(QString("%1: %2 kg x %3 (RPE %4)")
-                         .arg(exerciseCombo->currentText())
+                         .arg(exerciseLabel->text())
                          .arg(set.getWeightKg())
                          .arg(static_cast<int>(set.getReps()))
                          .arg(static_cast<int>(set.getRpe())));
@@ -150,5 +153,27 @@ void WorkoutWidget::onTimerTick()
 void WorkoutWidget::updateTimerLabel()
 {
     timerLabel->setText(QTime(0, 0).addSecs(elapsedSeconds).toString("hh:mm:ss"));
+}
+
+void WorkoutWidget::onSearchClicked()
+{
+    ExerciseSearchDialog dialog(this);
+
+    // exec() geeft Accepted als het venster met accept() is gesloten (door Kies of dubbelklik),
+    // en Rejected als de gebruiker het kruisje gebruikt. Alleen bij Accepted passen we iets aan.
+    if (dialog.exec() == QDialog::Accepted)
+    {
+        // We zoeken de gekozen naam op in de lijst met oefeningen en onthouden de plek.
+        QString name = dialog.selectedExercise();
+        for (size_t i = 0; i < definitions.size(); ++i)
+        {
+            if (QString::fromStdString(definitions[i].getName()) == name)
+            {
+                selectedIndex = static_cast<int>(i);
+                exerciseLabel->setText(name);
+                break;
+            }
+        }
+    }
 }
 }
