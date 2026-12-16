@@ -29,7 +29,7 @@ en achievements. Eindopdracht C++.
 | Volume, geschatte 1RM (Epley) per set | klaar |
 | Spierbelasting per spier over meerdere workouts (`Statistics`, `MuscleProgress`) | klaar |
 | Accounts met gehasht wachtwoord (SHA-256 + salt), inloggen en uitloggen | klaar |
-| Opslaan en laden van gebruikers in JSON (`SaveManager`) | klaar |
+| Opslaan en laden van gebruikers en hun workouts (sets, oefeningen, datum) in JSON (`SaveManager`) | klaar |
 | Levels, XP en achievements | klaar (basis) |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
@@ -253,14 +253,14 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 6 Compositie | `StrengthExercise.h` (`vector<Set>`) |
 | 7, 8, 9 Basisklasse, abstract, virtual | `Exercise.h` |
 | 10 Geen OOP-fouten | zie hele project; virtuele destructor, geen publieke velden |
-| 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h` |
+| 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h`, `SaveManager.cpp` (hulpfuncties in naamloze namespace) |
 | 13 Include guards | alle headers |
 | 21, 22 Default- en parameterconstructors | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 23 Kopieerconstructors | `Set.cpp`, `MuscleProgress.cpp` |
 | 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
 | 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 26 Constructor forwarding | `CardioExercise.cpp` |
-| 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp` |
+| 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp`, `SaveManager.cpp` (`dynamic_cast` naar `StrengthExercise`) |
 | 28 `this` | `Set.cpp`, `User.h` |
 | 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
 | 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h` |
@@ -293,7 +293,6 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 ## Nog te doen
 
-- Workouts bewaren in `users.json` (nu worden alleen XP en level bewaard).
 - Grafische interface: statistieken en body map (inloggen, uitloggen en workout invoeren zijn klaar).
 - Meer oefeningen in `ExerciseDatabase`.
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).

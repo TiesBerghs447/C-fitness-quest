@@ -5,9 +5,91 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <stdexcept>
+#include <QDate>
+
+#include "ExerciseDatabase.h"
+#include "StrengthExercise.h"
+#include "Workout.h"
 
 namespace fq
 {
+// Vereiste 12: no globals, but statics if needed
+// Deze twee hulpfuncties staan in een naamloze namespace: ze zijn alleen zichtbaar in dit bestand,
+// zonder dat ze een globale functie zijn voor de rest van het programma.
+namespace
+{
+QJsonObject workoutToJson(const Workout& workout)
+{
+    QJsonArray exercisesArray;
+    for (const auto& exercise : workout.getExercises())
+    {
+        // Vereiste 27: useful proven (dynamic) polymorphism
+        // De workout bevat Exercise-pointers. dynamic_cast controleert tijdens het draaien of het
+        // echt een StrengthExercise is (dan heeft hij sets). Bij een andere soort krijgen we nullptr.
+        const auto* strength = dynamic_cast<const StrengthExercise*>(exercise.get());
+        if (strength == nullptr)
+        {
+            continue;   // cardio wordt nog niet bewaard
+        }
+
+        QJsonArray setsArray;
+        for (const Set& set : strength->getSets())
+        {
+            QJsonObject setObject;
+            setObject["weightKg"] = set.getWeightKg();
+            setObject["reps"] = static_cast<int>(set.getReps());
+            setObject["rpe"] = static_cast<int>(set.getRpe());
+            setsArray.append(setObject);
+        }
+
+        QJsonObject exerciseObject;
+        exerciseObject["name"] = QString::fromStdString(strength->getName());
+        exerciseObject["sets"] = setsArray;
+        exercisesArray.append(exerciseObject);
+    }
+
+    QJsonObject object;
+    object["date"] = workout.getDate().toString(Qt::ISODate);
+    object["exercises"] = exercisesArray;
+    return object;
+}
+
+std::shared_ptr<Workout> workoutFromJson(const QJsonObject& object)
+{
+    auto workout = std::make_shared<Workout>(QDate::fromString(object["date"].toString(), Qt::ISODate));
+    const std::vector<ExerciseDefinition> definitions = ExerciseDatabase::getAllExercises();
+
+    for (const QJsonValue& exerciseValue : object["exercises"].toArray())
+    {
+        QJsonObject exerciseObject = exerciseValue.toObject();
+        std::string name = exerciseObject["name"].toString().toStdString();
+
+        // We bewaren alleen de naam van de oefening. Bij het laden zoeken we de definitie weer op in
+        // de database, zodat de gegevens (spieren, MET) altijd uit één bron komen.
+        for (const ExerciseDefinition& definition : definitions)
+        {
+            if (definition.getName() != name)
+            {
+                continue;
+            }
+
+            auto exercise = std::make_shared<StrengthExercise>(
+                std::make_shared<const ExerciseDefinition>(definition));
+            for (const QJsonValue& setValue : exerciseObject["sets"].toArray())
+            {
+                QJsonObject setObject = setValue.toObject();
+                exercise->addSet(Set(setObject["weightKg"].toDouble(),
+                                     static_cast<std::uint8_t>(setObject["reps"].toInt()),
+                                     static_cast<std::uint8_t>(setObject["rpe"].toInt())));
+            }
+            workout->addExercise(exercise);
+            break;
+        }
+    }
+    return workout;
+}
+}
+
 // Vereiste 43: 2 useful (modern) call-by-references
 // users is een const referentie: de lijst wordt niet gekopieerd (unique_ptr kan dat ook niet) en
 // saveUsers kan de gebruikers niet per ongeluk aanpassen.
@@ -32,6 +114,14 @@ bool SaveManager::saveUsers(const std::vector<std::unique_ptr<User>>& users, con
         object["level"] = user->getLevel();
         object["xp"] = user->getXP();
         object["streak"] = user->getStreak();
+
+        QJsonArray workoutsArray;
+        for (const auto& workout : user->getWorkouts())
+        {
+            workoutsArray.append(workoutToJson(*workout));
+        }
+        object["workouts"] = workoutsArray;
+
         array.append(object);
     }
 

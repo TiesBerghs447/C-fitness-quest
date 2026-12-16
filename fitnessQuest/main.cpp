@@ -1,4 +1,3 @@
-#include "WorkoutWidget.h"
 #include "mainwindow.h"
 #include <QApplication>
 
