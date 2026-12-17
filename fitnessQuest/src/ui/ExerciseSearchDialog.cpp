@@ -2,6 +2,7 @@
 #include "ExerciseDatabase.h"
 
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QVBoxLayout>
@@ -24,6 +25,16 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
     // De spiergroepen staan in een vector van paren (naam, categorie). We lopen er doorheen en
     // zetten ze in de keuzelijst. De categorie bewaren we als "data" bij de regel, zodat we hem
     // later weer terug kunnen vragen met currentData().
+    // Soort oefening. Kracht staat standaard geselecteerd, zodat je in de sportschool meteen
+    // de krachtoefeningen ziet.
+    typeCombo = new QComboBox(this);
+    typeCombo->addItem("Kracht", static_cast<int>(ExerciseType::Strength));
+    typeCombo->addItem("Fysio", static_cast<int>(ExerciseType::Physio));
+    typeCombo->addItem("Stretchen", static_cast<int>(ExerciseType::Stretch));
+    typeCombo->addItem("Cardio", static_cast<int>(ExerciseType::Cardio));
+    typeCombo->addItem("Alle soorten", -1);
+    typeCombo->setCurrentIndex(0);
+
     categoryCombo = new QComboBox(this);
     categoryCombo->addItem("Alle spiergroepen", -1);
     const std::vector<std::pair<QString, ExerciseCategory>> groups = {
@@ -37,7 +48,8 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
         {"Quadriceps", ExerciseCategory::Quadriceps},
         {"Hamstrings", ExerciseCategory::Hamstrings},
         {"Billen", ExerciseCategory::Glutes},
-        {"Kuiten", ExerciseCategory::Calves}
+        {"Kuiten", ExerciseCategory::Calves},
+        {"Nek", ExerciseCategory::Neck}
     };
     for (const auto& group : groups)
     {
@@ -46,20 +58,29 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
 
     resultList = new QListWidget(this);
 
+    // Uitleg van de geselecteerde oefening, zodat je ziet hoe je hem uitvoert voor je hem kiest
+    descriptionLabel = new QLabel("Selecteer een oefening om de uitleg te zien.", this);
+    descriptionLabel->setWordWrap(true);
+    descriptionLabel->setMinimumHeight(70);
+
     chooseButton = new QPushButton("Kies", this);
 
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(searchEdit);
+    layout->addWidget(typeCombo);
     layout->addWidget(categoryCombo);
     layout->addWidget(resultList);
+    layout->addWidget(descriptionLabel);
     layout->addWidget(chooseButton);
 
     // Vereiste 52: useful usage of signals/slots
     // Elke letter die je typt, en elke andere spiergroep die je kiest, ververst de lijst meteen.
     connect(searchEdit, &QLineEdit::textChanged, this, &ExerciseSearchDialog::updateList);
     connect(categoryCombo, &QComboBox::currentIndexChanged, this, &ExerciseSearchDialog::updateList);
+    connect(typeCombo, &QComboBox::currentIndexChanged, this, &ExerciseSearchDialog::updateList);
     connect(chooseButton, &QPushButton::clicked, this, &ExerciseSearchDialog::onChoose);
     connect(resultList, &QListWidget::itemDoubleClicked, this, &ExerciseSearchDialog::onChoose);
+    connect(resultList, &QListWidget::currentTextChanged, this, &ExerciseSearchDialog::showDescription);
 
     updateList();   // één keer vullen, zodat de lijst bij het openen niet leeg is
 }
@@ -69,7 +90,13 @@ void ExerciseSearchDialog::updateList()
     resultList->clear();
 
     QString text = searchEdit->text().trimmed();
-    int category = categoryCombo->currentData().toInt();
+    const int type = typeCombo->currentData().toInt();
+
+    // De spiergroepen horen alleen bij krachtoefeningen. Bij fysio, stretchen of cardio zetten
+    // we het spiergroepfilter uit, anders zou de lijst leeg blijven.
+    const bool muscleFilterUseful = type == -1 || type == static_cast<int>(ExerciseType::Strength);
+    categoryCombo->setEnabled(muscleFilterUseful);
+    const int category = muscleFilterUseful ? categoryCombo->currentData().toInt() : -1;
 
     // Vereiste 38: at least 4 useful const references for variables
     // exercise is een const referentie: geen kopie van elke oefening en de lus kan ze niet wijzigen.
@@ -79,12 +106,28 @@ void ExerciseSearchDialog::updateList()
 
         bool nameMatches = name.contains(text, Qt::CaseInsensitive);
         bool categoryMatches = category == -1 || static_cast<int>(exercise.getCategory()) == category;
+        bool typeMatches = type == -1 || static_cast<int>(typeOf(exercise.getCategory())) == type;
 
-        if (nameMatches && categoryMatches)
+        if (nameMatches && categoryMatches && typeMatches)
         {
             resultList->addItem(name);
         }
     }
+}
+
+// Vereiste 39: at least 4 useful const references for functions
+// name komt binnen als const referentie: de functie leest de naam alleen en maakt geen kopie.
+void ExerciseSearchDialog::showDescription(const QString& name)
+{
+    for (const ExerciseDefinition& exercise : definitions)
+    {
+        if (QString::fromStdString(exercise.getName()) == name)
+        {
+            descriptionLabel->setText(QString::fromStdString(exercise.getDescription()));
+            return;
+        }
+    }
+    descriptionLabel->setText("Selecteer een oefening om de uitleg te zien.");
 }
 
 QString ExerciseSearchDialog::selectedExercise() const

@@ -32,6 +32,8 @@ SOURCES += \
     src/managers/SerialConnection.cpp \
     src/managers/UserManager.cpp \
     src/models/ExerciseDatabase.cpp \
+    src/models/RecoveryDatabase.cpp \
+    src/models/CardioDatabase.cpp \
     src/models/ExerciseDefinition.cpp \
     src/models/MuscleProgress.cpp \
     src/models/Set.cpp \
@@ -60,6 +62,8 @@ HEADERS += \
     src/managers/UserManager.h \
     src/models/ExerciseCategory.h \
     src/models/ExerciseDatabase.h \
+    src/models/RecoveryDatabase.h \
+    src/models/CardioDatabase.h \
     src/models/ExerciseDefinition.h \
     src/models/Muscle.h \
     src/models/MuscleGroup.h \

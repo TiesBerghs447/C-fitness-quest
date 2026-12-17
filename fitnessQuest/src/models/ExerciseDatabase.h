@@ -21,6 +21,13 @@ public:
     static std::vector<ExerciseDefinition> getAllExercises();
 
 private:
+    // Vereiste 35: useful friend function or class
+    // RecoveryDatabase en CardioDatabase mogen de private hulpfunctie make() gebruiken. Zo maken
+    // de fysio-, stretch- en cardiolijsten hun oefeningen op precies dezelfde manier, zonder dat
+    // make() publiek wordt.
+    friend class RecoveryDatabase;
+    friend class CardioDatabase;
+
     static ExerciseDefinition make(const std::string& name,
                                    ExerciseCategory category,
                                    bool bodyweightExercise,

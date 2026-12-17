@@ -11,6 +11,7 @@ class QLineEdit;
 class QComboBox;
 class QListWidget;
 class QPushButton;
+class QLabel;
 
 namespace fq
 {
@@ -29,12 +30,15 @@ public:
 private slots:
     void updateList();
     void onChoose();
+    void showDescription(const QString& name);
 private:
     QLineEdit* searchEdit;
+    QComboBox* typeCombo;       // kracht, fysio, stretchen of cardio
     QComboBox* categoryCombo;
     QListWidget* resultList;
     std::vector<ExerciseDefinition> definitions;
     QPushButton* chooseButton;
+    QLabel* descriptionLabel;
     QString chosen;
 };
 }
