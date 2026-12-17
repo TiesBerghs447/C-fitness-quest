@@ -34,7 +34,8 @@ en achievements. Eindopdracht C++.
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
 | Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan) | klaar |
-| 155 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 13 cardio-oefeningen in `CardioDatabase` ("herhalingen" = minuten). Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
+| 156 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 14 cardio-oefeningen in `CardioDatabase`. Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
+| Cardio in de workout met een eigen blok (`CardioBlockWidget`): minuten, afstand, gemiddelde hartslag en bij loopbandoefeningen de helling (%). Met afstand en helling rekent de app de calorieën met de ACSM-formule (snelheid en helling), en per procent helling krijg je 10 % meer XP. Wordt opgeslagen als `CardioExercise` en getoond in de geschiedenis | klaar |
 | Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening (`ExerciseSearchDialog`) | klaar |
 | Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, en op de achievementspagina de bijna-gehaalde achievements met voortgang. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
 | Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar |
@@ -98,10 +99,10 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 |---|---|
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
-| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, en dat elke spier bij de juiste spiergroep hoort |
+| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, en dat een helling meer calorieën en XP geeft |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip) |
+| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
 
 ## Projectstructuur
@@ -117,7 +118,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
-    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, AchievementsWidget, HistoryWidget, StatisticsWidget, WorkoutWidget, ExerciseBlockWidget, ExerciseSearchDialog
+    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, AchievementsWidget, HistoryWidget, StatisticsWidget, WorkoutWidget, ExerciseBlockWidget, CardioBlockWidget, ExerciseSearchDialog
     └── tests/                één Qt Test-project per onderdeel
 
 fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C, emWin): leest UART-regels, tekent het TFT-scherm en stuurt de LED aan
@@ -260,7 +261,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 2 Abstractie | `Exercise.h` |
 | 3 Encapsulation | `Exercise.h`, `Set.cpp`, `User.h`, `StrengthExercise.h` |
 | 4 Inheritance | `CardioExercise.h`, `StrengthExercise.h` |
-| 5 Polymorfisme | `Workout.cpp`, `CardioExercise.cpp`, `StrengthExercise.cpp` |
+| 5 Polymorfisme | `Workout.cpp`, `CardioExercise.cpp`, `StrengthExercise.cpp`, `WorkoutWidget.cpp` (cardioblok wordt `CardioExercise`) |
 | 6 Compositie | `StrengthExercise.h` (`vector<Set>`) |
 | 7, 8, 9 Basisklasse, abstract, virtual | `Exercise.h` |
 | 10 Geen OOP-fouten | zie hele project; virtuele destructor, geen publieke velden |
@@ -271,7 +272,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
 | 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 26 Constructor forwarding | `CardioExercise.cpp` |
-| 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp`, `SaveManager.cpp` (`dynamic_cast` naar `StrengthExercise`), `Achievements.cpp` (`dynamic_pointer_cast` om sets te tellen) |
+| 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp`, `SaveManager.cpp` (`dynamic_cast` naar `StrengthExercise` of `CardioExercise`), `HistoryWidget.cpp`, `Achievements.cpp` (`dynamic_pointer_cast` om sets te tellen) |
 | 28 `this` | `Set.cpp`, `User.h` |
 | 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
 | 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h` |
@@ -290,7 +291,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
 | 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
 | 49 Lambda | `Achievements.cpp` |
-| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h` |
+| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h`, `CardioBlockWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`), gebruikt in `StatisticsWidget.cpp` |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
 | 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM` en `SCREEN ACHIEVEMENTS`; verder `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent vijf schermen op de TFT (ook "Niet gestart") zonder flikkeren en laat de LED knipperen) |
@@ -306,6 +307,5 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 ## Nog te doen
 
 - Grafische interface: body map (inloggen, workout invoeren, geschiedenis en statistieken zijn klaar).
-- Cardio als eigen blok in de workout (afstand en duur); nu vul je bij cardio minuten in als herhalingen.
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
 - Bug ticket (54, 55), externe library (58) en OpenGL (57), zie vereistenlijst.

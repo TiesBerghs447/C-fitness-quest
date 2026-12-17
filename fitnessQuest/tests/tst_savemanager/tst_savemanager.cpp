@@ -5,6 +5,7 @@
 
 #include "Workout.h"
 #include "StrengthExercise.h"
+#include "CardioExercise.h"
 #include "ExerciseDatabase.h"
 #include "SaveManager.h"
 
@@ -16,6 +17,7 @@ private slots:
     void missingFileReturnsFalse();
     void corruptFileThrows();
     void savedWorkoutsComeBackAfterLoading();
+    void savedCardioComesBackAfterLoading();
 };
 
 // Opslaan en daarna laden moet dezelfde gebruiker teruggeven, en het wachtwoord moet nog werken.
@@ -107,6 +109,45 @@ void TstSaveManager::savedWorkoutsComeBackAfterLoading()
     const std::vector<fq::Set>& sets = loadedExercise->getSets();
     QCOMPARE(sets.size(), std::size_t(1));
     QVERIFY(sets[0] == fq::Set(80.0, 10, 8));
+}
+
+// Een cardio-oefening moet na opslaan en laden weer een CardioExercise zijn, met dezelfde
+// duur, afstand, hartslag en helling.
+void TstSaveManager::savedCardioComesBackAfterLoading()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("users.json");
+
+    fq::ExerciseDefinition runDefinition;
+    for (const fq::ExerciseDefinition& definition : fq::ExerciseDatabase::getAllExercises())
+    {
+        if (definition.getName() == "Treadmill Run")
+        {
+            runDefinition = definition;
+        }
+    }
+    QCOMPARE(runDefinition.getName(), std::string("Treadmill Run"));
+
+    auto run = std::make_shared<fq::CardioExercise>(
+        std::make_shared<const fq::ExerciseDefinition>(runDefinition), 30, 5.25, 150, 8.5);
+    auto workout = std::make_shared<fq::Workout>(QDate(2026, 12, 17));
+    workout->addExercise(run);
+
+    std::vector<std::unique_ptr<fq::User>> original;
+    original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
+    original[0]->addWorkout(workout);
+    QVERIFY(fq::SaveManager::saveUsers(original, path));
+
+    std::vector<std::unique_ptr<fq::User>> loaded;
+    QVERIFY(fq::SaveManager::loadUsers(loaded, path));
+
+    auto loadedRun = std::dynamic_pointer_cast<fq::CardioExercise>(loaded[0]->getWorkouts()[0]->getExercises()[0]);
+    QVERIFY(loadedRun != nullptr);
+    QCOMPARE(loadedRun->getName(), std::string("Treadmill Run"));
+    QCOMPARE(loadedRun->getDurationMinutes(), 30);
+    QCOMPARE(loadedRun->getDistanceKm(), 5.25);
+    QCOMPARE(static_cast<int>(loadedRun->getAvgHeartRate()), 150);
+    QCOMPARE(loadedRun->getInclinePercent(), 8.5);
 }
 
 QTEST_APPLESS_MAIN(TstSaveManager)

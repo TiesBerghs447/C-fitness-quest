@@ -9,7 +9,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
     return {
         ExerciseDatabase::make("Treadmill Run", ExerciseCategory::Running, true, 0.50, false,
                              "loopband",
-                             "Loop met een rustig tempo dat je kunt volhouden en land onder je lichaam, niet ver voor je. Herhalingen = minuten.",
+                             "Loop met een rustig tempo dat je kunt volhouden en land onder je lichaam, niet ver voor je.",
                              {
                                 {Muscle::RectusFemoris, 0.20},
                                 {Muscle::GluteusMaximus, 0.20},
@@ -20,7 +20,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Interval Sprints", ExerciseCategory::Running, true, 0.60, false,
                              "buiten of loopband",
-                             "Wissel 30 seconden sprinten af met 60 seconden rustig lopen of wandelen. Herhalingen = minuten totaal.",
+                             "Wissel 30 seconden sprinten af met 60 seconden rustig lopen of wandelen.",
                              {
                                 {Muscle::GluteusMaximus, 0.25},
                                 {Muscle::BicepsFemoris, 0.20},
@@ -30,7 +30,18 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Brisk Walk", ExerciseCategory::Walking, true, 0.30, false,
                              "geen",
-                             "Loop stevig door met een rechte rug en zwaaiende armen. Je moet nog kunnen praten, maar buiten adem raken is niet erg. Herhalingen = minuten.",
+                             "Loop stevig door met een rechte rug en zwaaiende armen. Je moet nog kunnen praten, maar buiten adem raken is niet erg.",
+                             {
+                                {Muscle::GluteusMaximus, 0.25},
+                                {Muscle::Gastrocnemius, 0.20},
+                                {Muscle::Soleus, 0.20},
+                                {Muscle::BicepsFemoris, 0.15},
+                                {Muscle::VastusLateralis, 0.10},
+                                {Muscle::RectusFemoris, 0.10}
+                             }),
+        ExerciseDatabase::make("Treadmill Walk", ExerciseCategory::Walking, true, 0.30, false,
+                             "loopband",
+                             "Loop stevig door op de loopband zonder je vast te houden. Zet er een helling op als je het zwaarder wilt maken en vul die in bij Helling.",
                              {
                                 {Muscle::GluteusMaximus, 0.25},
                                 {Muscle::Gastrocnemius, 0.20},
@@ -41,7 +52,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Incline Walk", ExerciseCategory::Walking, true, 0.40, false,
                              "loopband",
-                             "Zet de loopband op 8-12 procent helling en loop rustig door zonder je vast te houden. Herhalingen = minuten.",
+                             "Zet de loopband op 8-12 procent helling (vul die in bij Helling) en loop rustig door zonder je vast te houden.",
                              {
                                 {Muscle::GluteusMaximus, 0.30},
                                 {Muscle::Gastrocnemius, 0.20},
@@ -51,7 +62,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Stationary Bike", ExerciseCategory::Cycling, true, 0.40, false,
                              "hometrainer",
-                             "Stel de zadelhoogte zo in dat je knie bijna gestrekt is. Trap met een rustig tempo. Herhalingen = minuten.",
+                             "Stel de zadelhoogte zo in dat je knie bijna gestrekt is. Trap met een rustig tempo.",
                              {
                                 {Muscle::VastusLateralis, 0.25},
                                 {Muscle::VastusMedialis, 0.20},
@@ -62,7 +73,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Spinning Intervals", ExerciseCategory::Cycling, true, 0.55, false,
                              "spinningfiets",
-                             "Wissel 1 minuut zwaar trappen af met 2 minuten rustig. Herhalingen = minuten.",
+                             "Wissel 1 minuut zwaar trappen af met 2 minuten rustig.",
                              {
                                 {Muscle::VastusLateralis, 0.25},
                                 {Muscle::VastusMedialis, 0.20},
@@ -72,7 +83,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Swimming Laps", ExerciseCategory::Swimming, true, 0.40, false,
                              "zwembad",
-                             "Zwem banen op een rustig tempo met een goede ademhaling. Wissel eventueel van slag. Herhalingen = minuten.",
+                             "Zwem banen op een rustig tempo met een goede ademhaling. Wissel eventueel van slag.",
                              {
                                 {Muscle::UpperLats, 0.30},
                                 {Muscle::TricepsLongHead, 0.15},
@@ -84,7 +95,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Rowing Machine", ExerciseCategory::OtherCardio, true, 0.50, false,
                              "roeimachine",
-                             "Duw eerst met je benen, leun dan licht achterover en trek de handgreep naar je onderbuik. Keer de beweging om. Herhalingen = minuten.",
+                             "Duw eerst met je benen, leun dan licht achterover en trek de handgreep naar je onderbuik. Keer de beweging om.",
                              {
                                 {Muscle::UpperLats, 0.25},
                                 {Muscle::SpinalErectors, 0.15},
@@ -96,7 +107,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Elliptical", ExerciseCategory::OtherCardio, true, 0.40, false,
                              "crosstrainer",
-                             "Sta rechtop en houd de handgrepen vast. Beweeg soepel en duw af met je hielen. Herhalingen = minuten.",
+                             "Sta rechtop en houd de handgrepen vast. Beweeg soepel en duw af met je hielen.",
                              {
                                 {Muscle::GluteusMaximus, 0.25},
                                 {Muscle::VastusLateralis, 0.20},
@@ -107,7 +118,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Jump Rope", ExerciseCategory::OtherCardio, true, 0.50, false,
                              "springtouw",
-                             "Spring met kleine sprongen vanuit je enkels en draai het touw met je polsen. Herhalingen = minuten.",
+                             "Spring met kleine sprongen vanuit je enkels en draai het touw met je polsen.",
                              {
                                 {Muscle::Gastrocnemius, 0.30},
                                 {Muscle::Soleus, 0.20},
@@ -118,7 +129,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Stair Climber", ExerciseCategory::OtherCardio, true, 0.50, false,
                              "stairmaster",
-                             "Loop rechtop de traptreden op zonder te leunen op de leuning. Herhalingen = minuten.",
+                             "Loop rechtop de traptreden op zonder te leunen op de leuning.",
                              {
                                 {Muscle::GluteusMaximus, 0.35},
                                 {Muscle::VastusLateralis, 0.20},
@@ -128,7 +139,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Burpees", ExerciseCategory::OtherCardio, true, 0.70, false,
                              "bodyweight",
-                             "Ga van staan naar plank, doe een push-up, spring met je voeten naar je handen en spring omhoog. Herhalingen = aantal burpees.",
+                             "Ga van staan naar plank, doe een push-up, spring met je voeten naar je handen en spring omhoog.",
                              {
                                 {Muscle::MiddleChest, 0.15},
                                 {Muscle::FrontDeltoid, 0.10},
@@ -140,7 +151,7 @@ std::vector<ExerciseDefinition> CardioDatabase::getCardioExercises()
                              }),
         ExerciseDatabase::make("Mountain Climbers", ExerciseCategory::OtherCardio, true, 0.50, false,
                              "bodyweight",
-                             "Sta in plankhouding en trek om en om een knie snel naar je borst. Houd je heupen laag. Herhalingen = seconden.",
+                             "Sta in plankhouding en trek om en om een knie snel naar je borst. Houd je heupen laag.",
                              {
                                 {Muscle::LowerAbs, 0.30},
                                 {Muscle::RectusFemoris, 0.20},

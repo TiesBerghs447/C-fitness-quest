@@ -1,5 +1,7 @@
 #include "WorkoutWidget.h"
 #include "ExerciseBlockWidget.h"
+#include "CardioBlockWidget.h"
+#include "CardioExercise.h"
 #include "ExerciseDatabase.h"
 #include "ExerciseSearchDialog.h"
 
@@ -69,6 +71,18 @@ void WorkoutWidget::onAddExerciseClicked()
         return;
     }
 
+    // Cardio krijgt een eigen blok met minuten en afstand, de rest een blok met sets.
+    const ExerciseDefinition* chosen = findDefinition(dialog.selectedExercise());
+    if (chosen != nullptr && typeOf(chosen->getCategory()) == ExerciseType::Cardio)
+    {
+        // Op de loopband kun je een helling instellen, dus alleen daar tonen we dat veld.
+        const bool treadmill = QString::fromStdString(chosen->getEquipment()).contains("loopband");
+        auto* cardio = new CardioBlockWidget(dialog.selectedExercise(), treadmill, this);
+        cardioBlocks.push_back(cardio);
+        blocksLayout->insertWidget(blocksLayout->count() - 1, cardio);
+        return;
+    }
+
     auto* block = new ExerciseBlockWidget(dialog.selectedExercise(), this);
     blocks.push_back(block);
     blocksLayout->insertWidget(blocksLayout->count() - 1, block);
@@ -120,6 +134,19 @@ void WorkoutWidget::onSaveClicked()
         workout->addExercise(exercise);
     }
 
+    // Vereiste 5: useful and correct polymorphism (explain why)
+    // Een cardioblok wordt een CardioExercise. Workout bewaart hem net als een StrengthExercise als
+    // Exercise-pointer, en rekent XP en calorieën met de versie van het echte type.
+    for (CardioBlockWidget* cardio : cardioBlocks)
+    {
+        const ExerciseDefinition* found = findDefinition(cardio->exerciseName());
+        if (!cardio->isDone() || found == nullptr)
+        {
+            continue;   // niet afgevinkt: telt niet mee
+        }
+        workout->addExercise(cardio->createExercise(std::make_shared<const ExerciseDefinition>(*found)));
+    }
+
     if (workout->getExerciseCount() == 0)
     {
         return;   // lege workout opslaan heeft geen zin
@@ -134,6 +161,11 @@ void WorkoutWidget::onSaveClicked()
         block->deleteLater();
     }
     blocks.clear();
+    for (CardioBlockWidget* cardio : cardioBlocks)
+    {
+        cardio->deleteLater();
+    }
+    cardioBlocks.clear();
     updateVolume();
 
     // De timer stopt en begint bij de volgende workout weer op nul.

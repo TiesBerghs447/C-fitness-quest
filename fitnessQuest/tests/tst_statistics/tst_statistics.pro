@@ -13,6 +13,7 @@ SOURCES += tst_statistics.cpp \
            ../../src/models/ExerciseDefinition.cpp \
            ../../src/models/Set.cpp \
            ../../src/exercises/Exercise.cpp \
+           ../../src/exercises/CardioExercise.cpp \
            ../../src/exercises/StrengthExercise.cpp
 
 HEADERS += ../../src/models/Statistics.h \

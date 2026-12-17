@@ -2,6 +2,7 @@
 #include "User.h"
 #include "Workout.h"
 #include "StrengthExercise.h"
+#include "CardioExercise.h"
 #include "Set.h"
 
 #include <QHBoxLayout>
@@ -90,7 +91,23 @@ void HistoryWidget::showDetails(int row)
         const auto strength = std::dynamic_pointer_cast<StrengthExercise>(exercise);
         if (strength == nullptr)
         {
-            html += QString("%1 minuten</p>").arg(exercise->getDurationMinutes());
+            html += QString("%1 minuten").arg(exercise->getDurationMinutes());
+            if (const auto cardio = std::dynamic_pointer_cast<CardioExercise>(exercise))
+            {
+                if (cardio->getDistanceKm() > 0.0)
+                {
+                    html += QString(", %1 km").arg(cardio->getDistanceKm(), 0, 'f', 2);
+                }
+                if (cardio->getInclinePercent() > 0.0)
+                {
+                    html += QString(", helling %1%").arg(cardio->getInclinePercent());
+                }
+                if (cardio->getAvgHeartRate() > 0)
+                {
+                    html += QString(", gemiddeld %1 bpm").arg(cardio->getAvgHeartRate());
+                }
+            }
+            html += "</p>";
             continue;
         }
 

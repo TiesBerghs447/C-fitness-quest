@@ -7,8 +7,8 @@
 
 namespace fq
 {
-// Cardio-oefeningen (hardlopen, wandelen, fietsen, zwemmen en overige cardio). Bij cardio staat
-// "herhalingen" voor het aantal minuten, tenzij de uitleg iets anders zegt (bijvoorbeeld burpees).
+// Cardio-oefeningen (hardlopen, wandelen, fietsen, zwemmen en overige cardio). In de workout krijgen
+// ze een eigen blok met minuten, afstand, hartslag en bij de loopband ook de helling.
 class CardioDatabase
 {
 public:

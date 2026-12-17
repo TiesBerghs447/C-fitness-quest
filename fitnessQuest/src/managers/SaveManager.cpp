@@ -9,6 +9,7 @@
 
 #include "ExerciseDatabase.h"
 #include "StrengthExercise.h"
+#include "CardioExercise.h"
 #include "Workout.h"
 
 namespace fq
@@ -29,7 +30,20 @@ QJsonObject workoutToJson(const Workout& workout)
         const auto* strength = dynamic_cast<const StrengthExercise*>(exercise.get());
         if (strength == nullptr)
         {
-            continue;   // cardio wordt nog niet bewaard
+            // Geen kracht: is het cardio, dan bewaren we duur, afstand en hartslag.
+            const auto* cardio = dynamic_cast<const CardioExercise*>(exercise.get());
+            if (cardio != nullptr)
+            {
+                QJsonObject cardioObject;
+                cardioObject["name"] = QString::fromStdString(cardio->getName());
+                cardioObject["type"] = "cardio";
+                cardioObject["minutes"] = cardio->getDurationMinutes();
+                cardioObject["distanceKm"] = cardio->getDistanceKm();
+                cardioObject["heartRate"] = static_cast<int>(cardio->getAvgHeartRate());
+                cardioObject["inclinePercent"] = cardio->getInclinePercent();
+                exercisesArray.append(cardioObject);
+            }
+            continue;
         }
 
         QJsonArray setsArray;
@@ -71,6 +85,18 @@ std::shared_ptr<Workout> workoutFromJson(const QJsonObject& object)
             if (definition.getName() != name)
             {
                 continue;
+            }
+
+            // Oudere bestanden hebben geen "type": dat zijn altijd krachtoefeningen.
+            if (exerciseObject["type"].toString() == "cardio")
+            {
+                workout->addExercise(std::make_shared<CardioExercise>(
+                    std::make_shared<const ExerciseDefinition>(definition),
+                    exerciseObject["minutes"].toInt(),
+                    exerciseObject["distanceKm"].toDouble(),
+                    static_cast<std::uint8_t>(exerciseObject["heartRate"].toInt()),
+                    exerciseObject["inclinePercent"].toDouble()));
+                break;
             }
 
             auto exercise = std::make_shared<StrengthExercise>(

@@ -18,6 +18,7 @@ class QVBoxLayout;
 namespace fq
 {
 class ExerciseBlockWidget;
+class CardioBlockWidget;
 
 // Vereiste 51: useful Qt class (self made)
 // Eigen Qt-klasse voor het invoeren van een workout. Hij erft van QWidget, dus hij is een
@@ -65,6 +66,7 @@ private:
 
     QVBoxLayout* blocksLayout;
     std::vector<ExerciseBlockWidget*> blocks;   // de blokken zelf zijn eigendom van Qt (parent)
+    std::vector<CardioBlockWidget*> cardioBlocks;
     std::vector<ExerciseDefinition> definitions;
 };
 }

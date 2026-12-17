@@ -17,6 +17,7 @@ SOURCES += tst_usermanager.cpp \
            ../../src/models/CardioDatabase.cpp \
            ../../src/models/ExerciseDefinition.cpp \
            ../../src/exercises/Exercise.cpp \
+           ../../src/exercises/CardioExercise.cpp \
            ../../src/exercises/StrengthExercise.cpp
 
 HEADERS += ../../src/managers/UserManager.h \

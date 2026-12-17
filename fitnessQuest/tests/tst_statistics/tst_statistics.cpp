@@ -4,6 +4,7 @@
 #include "Statistics.h"
 #include "Workout.h"
 #include "StrengthExercise.h"
+#include "CardioExercise.h"
 #include "ExerciseDefinition.h"
 #include "MuscleGroup.h"
 
@@ -15,6 +16,7 @@ private slots:
     void loadIsSplitOverMuscleByPercentage();
     void asyncResultEqualsSyncResult();
     void everyMuscleBelongsToTheRightGroup();
+    void inclineBurnsMoreCaloriesAndGivesMoreXP();
 };
 
 void TstStatistics::noWorkoutsGivesEmptyResult()
@@ -82,6 +84,21 @@ void TstStatistics::everyMuscleBelongsToTheRightGroup()
     QCOMPARE(fq::groupOf(fq::Muscle::VastusMedialis), fq::MuscleGroup::Quadriceps);
     QCOMPARE(fq::groupOf(fq::Muscle::TensorFasciaeLatae), fq::MuscleGroup::Abductors);
     QCOMPARE(fq::groupOf(fq::Muscle::NeckExtensors), fq::MuscleGroup::Neck);
+}
+
+// 5 km in 60 minuten wandelen op 10 % helling kost volgens ACSM veel meer dan vlak.
+// Snelheid 83.3 m/min: VO2 = 8.33 + 15.0 + 3.5 = 26.8, MET 7.67, x 80 kg x 1 uur = 613 kcal.
+void TstStatistics::inclineBurnsMoreCaloriesAndGivesMoreXP()
+{
+    auto walk = std::make_shared<const fq::ExerciseDefinition>(
+        "Incline Walk", fq::ExerciseCategory::Walking, true, 0.4, false, "loopband", "test", 3.5);
+    fq::CardioExercise flat(walk, 60, 5.0);
+    fq::CardioExercise uphill(walk, 60, 5.0, 0, 10.0);
+
+    QVERIFY(uphill.calculateCalories(80.0) > 2 * flat.calculateCalories(80.0));
+    QVERIFY(qAbs(uphill.calculateCalories(80.0) - 613.0) < 2.0);
+    QCOMPARE(flat.calculateXP(80.0), 100);
+    QCOMPARE(uphill.calculateXP(80.0), 200);
 }
 
 QTEST_APPLESS_MAIN(TstStatistics)

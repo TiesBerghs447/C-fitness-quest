@@ -40,6 +40,7 @@ SOURCES += \
     src/ui/DashboardWidget.cpp \
     src/ui/AchievementsWidget.cpp \
     src/ui/HistoryWidget.cpp \
+    src/ui/CardioBlockWidget.cpp \
     src/ui/StatisticsWidget.cpp \
     src/ui/ExerciseBlockWidget.cpp \
     src/ui/ExerciseSearchDialog.cpp \
@@ -75,6 +76,7 @@ HEADERS += \
     src/ui/DashboardWidget.h \
     src/ui/AchievementsWidget.h \
     src/ui/HistoryWidget.h \
+    src/ui/CardioBlockWidget.h \
     src/ui/StatisticsWidget.h \
     src/ui/ExerciseBlockWidget.h \
     src/ui/ExerciseSearchDialog.h \
