@@ -3,6 +3,7 @@
 #include "ui_mainwindow.h"
 #include "LoginWidget.h"
 #include "WorkoutWidget.h"
+#include "DashboardWidget.h"
 #include "Workout.h"
 
 #include <QDir>
@@ -49,22 +50,57 @@ MainWindow::MainWindow(QWidget *parent)
     // Vereiste 41: dynamic memory allocation (new)
     // Het welkomstscherm bestaat uit een label en een knop. Een QStackedWidget toont maar één
     // widget per keer, dus stoppen we beide in één pagina (welcomePage) met een verticale layout.
+    // Na het inloggen: links een zijbalk met knoppen, rechts een QStackedWidget met de pagina's.
     welcomePage = new QWidget(this);
-    welcomeLabel = new QLabel(welcomePage);
-    welcomeLabel->setAlignment(Qt::AlignCenter);
-    logoutButton = new QPushButton("Uitloggen", welcomePage);
+    pages = new QStackedWidget(welcomePage);
 
     workoutWidget = new WorkoutWidget(welcomePage);
+    logoutButton = new QPushButton("Uitloggen", welcomePage);
 
-    auto* welcomeLayout = new QVBoxLayout(welcomePage);
-    welcomeLayout->addWidget(welcomeLabel);
-    welcomeLayout->addWidget(workoutWidget);
-    welcomeLayout->addWidget(logoutButton, 0, Qt::AlignHCenter);
+    dashboard = new DashboardWidget(pages);
 
-    stack->addWidget(loginWidget);
+    // Placeholders voor pagina's die we later vullen
+    auto makePlaceholder = [this](const QString& text) {
+        auto* label = new QLabel(text, pages);
+        label->setAlignment(Qt::AlignCenter);
+        return label;
+    };
+    QWidget* historyPage = makePlaceholder("Geschiedenis (komt nog)");
+    QWidget* statsPage = makePlaceholder("Statistieken (komt nog)");
+    QWidget* achievementsPage = makePlaceholder("Achievements (komt nog)");
+
+    pages->addWidget(dashboard);
+    pages->addWidget(workoutWidget);
+    pages->addWidget(historyPage);
+    pages->addWidget(statsPage);
+    pages->addWidget(achievementsPage);
+
+    // Zijbalk: elke knop toont een pagina
+    auto* sidebarLayout = new QVBoxLayout;
+    auto addNav = [this, sidebarLayout](const QString& text, QWidget* page) {
+        auto* button = new QPushButton(text, welcomePage);
+        sidebarLayout->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, page] { pages->setCurrentWidget(page); });
+    };
+    addNav("Dashboard", dashboard);
+    addNav("Workout", workoutWidget);
+    addNav("Geschiedenis", historyPage);
+    addNav("Statistieken", statsPage);
+    addNav("Achievements", achievementsPage);
+    sidebarLayout->addStretch();
+    sidebarLayout->addWidget(logoutButton);
+
+    auto* sidebar = new QWidget(welcomePage);
+    sidebar->setLayout(sidebarLayout);
+    sidebar->setFixedWidth(200);
+
+    auto* shellLayout = new QHBoxLayout(welcomePage);
+    shellLayout->addWidget(sidebar);
+    shellLayout->addWidget(pages, 1);
 
     stack->addWidget(loginWidget);
     stack->addWidget(welcomePage);
+
     setCentralWidget(stack);
 
     // Vereiste 52: useful usage of signals/slots
@@ -74,6 +110,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(loginWidget, &LoginWidget::accountCreated, this, &MainWindow::saveUsers);
     connect(logoutButton, &QPushButton::clicked, &userManager, &UserManager::logout);
     connect(workoutWidget, &WorkoutWidget::workoutSaved, this, &MainWindow::onWorkoutSaved);
+    // De knop "Start workout" op het dashboard opent de workoutpagina (eigen signal van DashboardWidget).
+    connect(dashboard, &DashboardWidget::startWorkoutClicked, this, [this] { pages->setCurrentWidget(workoutWidget); });
 }
 
 // Vereiste 24: at least 2 destructors
@@ -85,9 +123,14 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::showWelcome(const QString& username)
+void MainWindow::showWelcome(const QString&)
 {
-    welcomeLabel->setText("Welkom, " + username + "!");
+    User* user = userManager.getCurrentUser();
+    if (user != nullptr)
+    {
+        dashboard->showUser(*user);
+    }
+    pages->setCurrentIndex(0);
     stack->setCurrentWidget(welcomePage);
 }
 
@@ -118,6 +161,7 @@ void MainWindow::onWorkoutSaved(std::shared_ptr<Workout> workout)
     int xp = workout->getTotalXP(user->getWeight());
     user->addWorkout(workout);
     user->addXP(xp);
+    dashboard->showUser(*user);
     saveUsers();
 
     QMessageBox::information(this, "Workout opgeslagen",

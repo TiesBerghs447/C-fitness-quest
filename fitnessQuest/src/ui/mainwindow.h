@@ -23,6 +23,7 @@ namespace fq
 class LoginWidget;
 class Workout;
 class WorkoutWidget;
+class DashboardWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -43,8 +44,9 @@ private:
     UserManager userManager;   // gewoon lid (geen parent), dus geen dubbele delete
     QString savePath;
     QStackedWidget* stack;
+    QStackedWidget* pages;
     LoginWidget* loginWidget;
-    QLabel* welcomeLabel;
+    DashboardWidget* dashboard;
     QWidget* welcomePage;
     QPushButton* logoutButton;
     WorkoutWidget* workoutWidget;

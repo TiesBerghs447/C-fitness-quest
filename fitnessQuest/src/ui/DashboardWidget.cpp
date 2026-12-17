@@ -1,0 +1,68 @@
+#include "DashboardWidget.h"
+#include "User.h"
+#include "Workout.h"
+
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+namespace fq
+{
+DashboardWidget::DashboardWidget(QWidget *parent)
+    : QWidget(parent)
+{
+    welcomeLabel = new QLabel(this);
+    levelLabel = new QLabel(this);
+    xpBar = new QProgressBar(this);
+    workoutsLabel = new QLabel(this);
+    streakLabel = new QLabel(this);
+    startButton = new QPushButton("Start workout", this);
+    recentList = new QListWidget(this);
+
+    auto* statsRow = new QHBoxLayout;
+    statsRow->addWidget(workoutsLabel);
+    statsRow->addWidget(streakLabel);
+
+    auto* layout = new QVBoxLayout(this);
+    layout->addWidget(welcomeLabel);
+    layout->addWidget(levelLabel);
+    layout->addWidget(xpBar);
+    layout->addLayout(statsRow);
+    layout->addWidget(startButton);
+    layout->addWidget(new QLabel("Laatste workouts", this));
+    layout->addWidget(recentList);
+
+    // Vereiste 52: useful usage of signals/slots
+    // Een signal kan direct op een ander signal worden aangesloten: de klik op de knop wordt doorgegeven
+    // als startWorkoutClicked, zodat MainWindow alleen naar dit ene signal hoeft te luisteren.
+    connect(startButton, &QPushButton::clicked, this, &DashboardWidget::startWorkoutClicked);
+}
+
+void DashboardWidget::showUser(const User& user)
+{
+    welcomeLabel->setText("Welkom, " + QString::fromStdString(user.getUsername()) + "!");
+    levelLabel->setText(QString("Level %1").arg(user.getLevel()));
+
+    // Voor het volgende level heb je level * 100 XP nodig (zie User::addXP)
+    xpBar->setMaximum(user.getLevel() * 100);
+    xpBar->setValue(user.getXP());
+    xpBar->setFormat("%v / %m XP");
+
+    workoutsLabel->setText(QString("Workouts: %1").arg(user.getWorkoutCount()));
+    streakLabel->setText(QString("Streak: %1 dagen").arg(user.getStreak()));
+
+    // De workouts staan van oud naar nieuw, dus we lopen achteruit voor de laatste drie.
+    recentList->clear();
+    const auto& workouts = user.getWorkouts();
+    int shown = 0;
+    for (auto it = workouts.rbegin(); it != workouts.rend() && shown < 3; ++it, ++shown)
+    {
+        recentList->addItem(QString("%1 - %2 oefeningen")
+                                .arg((*it)->getDate().toString("dd-MM-yyyy"))
+                                .arg((*it)->getExerciseCount()));
+    }
+}
+}

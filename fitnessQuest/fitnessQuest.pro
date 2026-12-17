@@ -35,6 +35,7 @@ SOURCES += \
     src/models/ExerciseDefinition.cpp \
     src/models/MuscleProgress.cpp \
     src/models/Set.cpp \
+    src/ui/DashboardWidget.cpp \
     src/ui/ExerciseSearchDialog.cpp \
     src/ui/WorkoutWidget.cpp \
     src/ui/mainwindow.cpp \
@@ -63,6 +64,7 @@ HEADERS += \
     src/models/MuscleProgress.h \
     src/models/Set.h \
     src/models/Utils.h \
+    src/ui/DashboardWidget.h \
     src/ui/ExerciseSearchDialog.h \
     src/ui/WorkoutWidget.h \
     src/ui/mainwindow.h \
