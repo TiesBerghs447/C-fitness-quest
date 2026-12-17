@@ -3,7 +3,26 @@
 
 namespace fq {
 
-SerialConnection::SerialConnection(QObject *parent) : QObject(parent) {}
+SerialConnection::SerialConnection(QObject *parent) : QObject(parent)
+{
+    // Wordt de USB-kabel losgetrokken, dan sluiten we de poort. De hartslag in MainWindow
+    // ziet dan isConnected() == false en verbindt opnieuw zodra het bord terug is.
+    connect(&port, &QSerialPort::errorOccurred, this, [this](QSerialPort::SerialPortError error) {
+        if (error == QSerialPort::ResourceError)
+        {
+            port.close();
+        }
+    });
+}
+
+// Vereiste 24: at least 2 destructors
+// Bij het afsluiten van de app sturen we "BYE", zodat het bord meteen "Niet gestart" toont
+// in plaats van 5 seconden te wachten. Daarna sluit de poort vanzelf (member port wordt opgeruimd).
+SerialConnection::~SerialConnection()
+{
+    send("BYE");
+    port.waitForBytesWritten(200);
+}
 
 bool SerialConnection::connectToBoard()
 {

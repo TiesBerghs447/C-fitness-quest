@@ -13,6 +13,7 @@ class SerialConnection : public QObject {
     Q_OBJECT
 public:
     explicit SerialConnection(QObject *parent = nullptr);
+    ~SerialConnection() override;    // laat het bord weten dat de app stopt
 
     bool connectToBoard();           // zoekt de KitProg-poort en opent die
     bool isConnected() const;
