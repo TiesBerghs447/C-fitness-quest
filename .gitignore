@@ -7,3 +7,20 @@ build/
 *.exe
 Makefile*
 .qmake.stash
+
+# ModusToolbox (PSoC firmware)
+.metadata/
+mtb_shared/
+libs/mtb.mk
+.mtbqueryapi
+.settings/
+.vscode/
+.clangd
+*.elf
+*.hex
+*.map
+*.lst
+*.d
+*.a
+.ninja_log
+project-creator.log

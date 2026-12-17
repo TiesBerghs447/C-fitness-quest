@@ -35,6 +35,7 @@ en achievements. Eindopdracht C++.
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
 | Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, timer met de duur, XP krijgen na opslaan) | klaar |
 | Oefeningen zoeken op naam en spiergroep (`ExerciseSearchDialog`) | klaar |
+| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) krijgt commando's via UART (`SerialConnection`) en toont ze met de LED (`fitnessQuestPSoC/`) | verbinding klaar, koppeling aan rusttimer en level-up volgt |
 | Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -44,9 +45,11 @@ Het project is te bouwen op een schone pc met alleen Qt.
 
 ### Wat je nodig hebt
 
-- **Qt 6.11.2** met de kit **MinGW 64-bit** (Windows), geïnstalleerd via de Qt Online Installer.
-  Kies bij het installeren: *Qt 6.11.2 → MinGW 64-bit* en onder *Developer and Designer Tools* de
-  bijbehorende *MinGW*-compiler en *Qt Creator*.
+- **Qt 6.11.3** met de kit **llvm-mingw 64-bit** (Windows) en de module **Qt Serial Port**, geïnstalleerd via de
+  Qt Online Installer. Kies bij het installeren: *Qt 6.11.3 → llvm-mingw 64-bit* en onder *Additional Libraries*
+  *Qt Serial Port*, en onder *Developer and Designer Tools* de *llvm-mingw*-compiler en *Qt Creator*.
+  De app gebruikt `QT += serialport`. Zonder bord aangesloten werkt de app gewoon.
+- **ModusToolbox** (alleen om de firmware in `fitnessQuestPSoC/` op het PSoC-bord te zetten).
 - **Git** om het project te downloaden.
 - Een compiler met C++17-ondersteuning (zit bij de MinGW-kit).
 
@@ -107,10 +110,12 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     ├── src/
     │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ...
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
-    │   ├── managers/         UserManager, SaveManager
+    │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
     │   └── ui/               MainWindow, LoginWidget, WorkoutWidget, ExerciseSearchDialog
     └── tests/                één Qt Test-project per onderdeel
+
+fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C): leest UART-regels en stuurt de LED aan
 ```
 
 Alles zit in de namespace `fq`.
@@ -283,6 +288,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
+| 59 Hardware | `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord), `fitnessQuestPSoC/fitnessQuest/main.c` (leest `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT` en laat de LED knipperen) |
 | 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` (workout invoeren), `ExerciseSearchDialog.cpp` (zoeken op naam en spiergroep), `mainwindow.cpp` (welkomstscherm met uitlogknop) |
 | 53 Unit tests | `tests/` |
 
@@ -290,11 +296,12 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 - Kleine, regelmatige commits (ongeveer wekelijks of vaker), met een duidelijke boodschap.
 - Alleen broncode, `.pro`-bestanden, tests en documentatie staan in git.
-  `build/`, `*.user`, `.qtcreator/` en `*.autosave` staan in `.gitignore`.
+  `build/`, `*.user`, `.qtcreator/`, `*.autosave` en bij de firmware `mtb_shared/` en `.metadata/` staan in `.gitignore`.
 
 ## Nog te doen
 
 - Grafische interface: statistieken en body map (inloggen, uitloggen en workout invoeren zijn klaar).
 - Cardio-oefeningen in `ExerciseDatabase` (er zijn nu 29 krachtoefeningen).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Bug ticket (54, 55), externe library (58), hardware (59) en OpenGL (57), zie vereistenlijst.
+- Hardware (59): `SerialConnection` laten sturen vanuit de rusttimer, level-up en achievements (nu werkt alleen de test in `main.cpp`).
+- Bug ticket (54, 55), externe library (58) en OpenGL (57), zie vereistenlijst.
