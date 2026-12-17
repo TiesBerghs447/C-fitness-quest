@@ -26,6 +26,8 @@ class Workout;
 class WorkoutWidget;
 class DashboardWidget;
 class AchievementsWidget;
+class HistoryWidget;
+class StatisticsWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -54,6 +56,8 @@ private:
     LoginWidget* loginWidget;
     DashboardWidget* dashboard;
     AchievementsWidget* achievementsPage;
+    HistoryWidget* historyPage;
+    StatisticsWidget* statsPage;
     QWidget* welcomePage;
     QPushButton* logoutButton;
     WorkoutWidget* workoutWidget;

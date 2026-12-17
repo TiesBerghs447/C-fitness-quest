@@ -5,6 +5,8 @@
 #include "WorkoutWidget.h"
 #include "DashboardWidget.h"
 #include "AchievementsWidget.h"
+#include "HistoryWidget.h"
+#include "StatisticsWidget.h"
 #include "Achievements.h"
 #include "Workout.h"
 
@@ -63,14 +65,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     dashboard = new DashboardWidget(pages);
 
-    // Placeholders voor pagina's die we later vullen
-    auto makePlaceholder = [this](const QString& text) {
-        auto* label = new QLabel(text, pages);
-        label->setAlignment(Qt::AlignCenter);
-        return label;
-    };
-    QWidget* historyPage = makePlaceholder("Geschiedenis (komt nog)");
-    QWidget* statsPage = makePlaceholder("Statistieken (komt nog)");
+    historyPage = new HistoryWidget(pages);
+    statsPage = new StatisticsWidget(pages);
     achievementsPage = new AchievementsWidget(pages);
 
     pages->addWidget(dashboard);
@@ -167,6 +163,8 @@ void MainWindow::showWelcome(const QString&)
     {
         dashboard->showUser(*user);
         achievementsPage->showUser(*user);
+        historyPage->showUser(*user);
+        statsPage->showUser(*user);
     }
     pages->setCurrentIndex(0);
     stack->setCurrentWidget(welcomePage);
@@ -208,6 +206,8 @@ void MainWindow::onWorkoutSaved(std::shared_ptr<Workout> workout)
     user->addXP(xp);
     dashboard->showUser(*user);
     achievementsPage->showUser(*user);
+    historyPage->showUser(*user);
+    statsPage->showUser(*user);
 
     QString newAchievements;
     for (const std::string& name : Achievements::getUnlocked(*user))

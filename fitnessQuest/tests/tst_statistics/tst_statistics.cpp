@@ -5,6 +5,7 @@
 #include "Workout.h"
 #include "StrengthExercise.h"
 #include "ExerciseDefinition.h"
+#include "MuscleGroup.h"
 
 class TstStatistics : public QObject
 {
@@ -13,6 +14,7 @@ private slots:
     void noWorkoutsGivesEmptyResult();
     void loadIsSplitOverMuscleByPercentage();
     void asyncResultEqualsSyncResult();
+    void everyMuscleBelongsToTheRightGroup();
 };
 
 void TstStatistics::noWorkoutsGivesEmptyResult()
@@ -68,6 +70,18 @@ void TstStatistics::asyncResultEqualsSyncResult()
     QCOMPARE(asyncResult.size(), syncResult.size());
     QCOMPARE(asyncResult.at(fq::Muscle::MiddleChest).getTotalLoad(),
              syncResult.at(fq::Muscle::MiddleChest).getTotalLoad());
+}
+
+// groupOf() moet elke spier bij de juiste spiergroep zetten, anders kloppen de statistieken niet.
+void TstStatistics::everyMuscleBelongsToTheRightGroup()
+{
+    QCOMPARE(fq::groupOf(fq::Muscle::MiddleChest), fq::MuscleGroup::Chest);
+    QCOMPARE(fq::groupOf(fq::Muscle::RearDeltoid), fq::MuscleGroup::Shoulders);
+    QCOMPARE(fq::groupOf(fq::Muscle::Rhomboids), fq::MuscleGroup::Back);
+    QCOMPARE(fq::groupOf(fq::Muscle::Brachioradialis), fq::MuscleGroup::Forearms);
+    QCOMPARE(fq::groupOf(fq::Muscle::VastusMedialis), fq::MuscleGroup::Quadriceps);
+    QCOMPARE(fq::groupOf(fq::Muscle::TensorFasciaeLatae), fq::MuscleGroup::Abductors);
+    QCOMPARE(fq::groupOf(fq::Muscle::NeckExtensors), fq::MuscleGroup::Neck);
 }
 
 QTEST_APPLESS_MAIN(TstStatistics)

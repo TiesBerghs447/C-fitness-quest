@@ -39,6 +39,8 @@ SOURCES += \
     src/models/Set.cpp \
     src/ui/DashboardWidget.cpp \
     src/ui/AchievementsWidget.cpp \
+    src/ui/HistoryWidget.cpp \
+    src/ui/StatisticsWidget.cpp \
     src/ui/ExerciseBlockWidget.cpp \
     src/ui/ExerciseSearchDialog.cpp \
     src/ui/WorkoutWidget.cpp \
@@ -72,6 +74,8 @@ HEADERS += \
     src/models/Utils.h \
     src/ui/DashboardWidget.h \
     src/ui/AchievementsWidget.h \
+    src/ui/HistoryWidget.h \
+    src/ui/StatisticsWidget.h \
     src/ui/ExerciseBlockWidget.h \
     src/ui/ExerciseSearchDialog.h \
     src/ui/WorkoutWidget.h \
