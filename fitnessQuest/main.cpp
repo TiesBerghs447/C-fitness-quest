@@ -1,3 +1,4 @@
+#include "ExerciseBlockWidget.h"
 #include "mainwindow.h"
 #include <QApplication>
 #include <QDebug>

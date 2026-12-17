@@ -33,7 +33,7 @@ en achievements. Eindopdracht C++.
 | Levels, XP en achievements | klaar (basis) |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
-| Workout invoeren in de UI (`WorkoutWidget`: oefening kiezen, sets toevoegen, timer met de duur, XP krijgen na opslaan) | klaar |
+| Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan) | klaar |
 | Oefeningen zoeken op naam en spiergroep (`ExerciseSearchDialog`) | klaar |
 | Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) krijgt commando's via UART (`SerialConnection`) en toont ze met de LED (`fitnessQuestPSoC/`) | verbinding klaar, koppeling aan rusttimer en level-up volgt |
 | Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar, pagina's Geschiedenis, Statistieken en Achievements nog leeg |
@@ -113,7 +113,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
-    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, WorkoutWidget, ExerciseSearchDialog
+    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, WorkoutWidget, ExerciseBlockWidget, ExerciseSearchDialog
     └── tests/                één Qt Test-project per onderdeel
 
 fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C): leest UART-regels en stuurt de LED aan
@@ -286,11 +286,11 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
 | 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
 | 49 Lambda | `Achievements.cpp` |
-| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h` |
+| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
 | 59 Hardware | `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord), `fitnessQuestPSoC/fitnessQuest/main.c` (leest `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT` en laat de LED knipperen) |
-| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` (workout invoeren), `ExerciseSearchDialog.cpp` (zoeken op naam en spiergroep), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts) |
+| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en spiergroep), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts) |
 | 53 Unit tests | `tests/` |
 
 ## Git-werkwijze

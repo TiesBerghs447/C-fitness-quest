@@ -10,18 +10,18 @@
 #include "StrengthExercise.h"
 #include "Workout.h"
 
-class QDoubleSpinBox;
-class QSpinBox;
-class QPushButton;
-class QListWidget;
 class QLabel;
+class QPushButton;
 class QTimer;
+class QVBoxLayout;
 
 namespace fq
 {
+class ExerciseBlockWidget;
+
 // Vereiste 51: useful Qt class (self made)
 // Eigen Qt-klasse voor het invoeren van een workout. Hij erft van QWidget, dus hij is een
-// scherm dat het hoofdvenster in de stack kan zetten.
+// scherm dat het hoofdvenster in de stack kan zetten. Per oefening staat er een blok in.
 class WorkoutWidget : public QWidget
 {
     Q_OBJECT
@@ -34,31 +34,28 @@ signals:
     void workoutSaved(std::shared_ptr<Workout> workout);
 
 private slots:
-    void onAddSetClicked();
+    void onAddExerciseClicked();
     void onSaveClicked();
     void onStartClicked();
     void onTimerTick();
-    void onSearchClicked();
+    void updateVolume();
 
 private:
-    QLabel* exerciseLabel;       // toont de gekozen oefening
-    int selectedIndex = 0;       // plek van de gekozen oefening in definitions
-    QDoubleSpinBox* weightEdit;
-    QSpinBox* repsEdit;
-    QSpinBox* rpeEdit;
-    QPushButton* addSetButton;
-    QListWidget* setList;
-    QPushButton* saveButton;
+    // Geeft nullptr als de naam niet in de lijst staat
+    const ExerciseDefinition* findDefinition(const QString& name) const;
+    void updateTimerLabel();
+
     QLabel* timerLabel;
+    QLabel* volumeLabel;
     QPushButton* startButton;
+    QPushButton* saveButton;
+    QPushButton* addExerciseButton;
     QTimer* timer;
     int elapsedSeconds = 0;
-    void updateTimerLabel();
+
+    QVBoxLayout* blocksLayout;
+    std::vector<ExerciseBlockWidget*> blocks;   // de blokken zelf zijn eigendom van Qt (parent)
     std::vector<ExerciseDefinition> definitions;
-    std::shared_ptr<Workout> workout;
-    std::shared_ptr<StrengthExercise> currentExercise;
-    int currentIndex = -1;
-    QPushButton* searchButton;
 };
 }
 #endif // WORKOUTWIDGET_H
