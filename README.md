@@ -37,10 +37,11 @@ en achievements. Eindopdracht C++.
 | 156 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 14 cardio-oefeningen in `CardioDatabase`. Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
 | Cardio in de workout met een eigen blok (`CardioBlockWidget`): minuten, afstand, gemiddelde hartslag en bij loopbandoefeningen de helling (%). Met afstand en helling rekent de app de calorieën met de ACSM-formule (snelheid en helling), en per procent helling krijg je 10 % meer XP. Wordt opgeslagen als `CardioExercise` en getoond in de geschiedenis | klaar |
 | Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening (`ExerciseSearchDialog`) | klaar |
-| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, en op de achievementspagina de bijna-gehaalde achievements met voortgang. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
+| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT, liggend 320 x 240) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, op de achievementspagina de bijna-gehaalde achievements met voortgang, en op de statistiekenpagina een radar met zes assen (rug, borst, core, schouders, armen, benen) voor de gekozen periode tegenover de periode ervoor. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
 | Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar |
 | Geschiedenis: alle workouts (nieuwste eerst) met per workout de oefeningen, elke set, volume, XP en kcal (`HistoryWidget`) | klaar |
 | Statistieken: totalen en belasting per spiergroep voor 7 dagen, 30 dagen of alles, met een balk en de datum van de laatste training. Rekent op een aparte thread (`StatisticsWidget`, `Statistics`) | klaar |
+| Krachttrend per oefening op de statistiekenpagina: geschatte 1RM nu, stijging per week en voorspelling over 4 weken, met lineaire regressie (kleinste kwadraten) via de externe library Eigen (`ProgressPredictor`) | klaar |
 | Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -56,6 +57,8 @@ Het project is te bouwen op een schone pc met alleen Qt.
   De app gebruikt `QT += serialport`. Zonder bord aangesloten werkt de app gewoon.
 - **ModusToolbox** (alleen om de firmware in `fitnessQuestPSoC/` op het PSoC-bord te zetten). Open het project, kies
   *Library Manager → Update* (of `make getlibs`) zodat `emwin`, `CY8CKIT-028-TFT` en `retarget-io` worden opgehaald, en programmeer het bord.
+- **Eigen 3.4.0** (externe C++-library voor lineaire algebra) zit al in `fitnessQuest/third_party/eigen/`. Het is alleen headers,
+  dus je hoeft niets te installeren of te bouwen: `fitnessQuest.pro` zet die map in de `INCLUDEPATH`.
 - **Git** om het project te downloaden.
 - Een compiler met C++17-ondersteuning (zit bij de MinGW-kit).
 
@@ -99,11 +102,12 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 |---|---|
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
-| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, en dat een helling meer calorieën en XP geeft |
+| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, en dat een helling meer calorieën en XP geeft |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
 | `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
+| `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
 
 ## Projectstructuur
 
@@ -114,12 +118,13 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     ├── fitnessQuestAll.pro   app + alle tests
     ├── main.cpp              start alleen de QApplication en het hoofdvenster
     ├── src/
-    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
+    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ProgressPredictor, ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
     │   └── ui/               MainWindow, LoginWidget, DashboardWidget, AchievementsWidget, HistoryWidget, StatisticsWidget, WorkoutWidget, ExerciseBlockWidget, CardioBlockWidget, ExerciseSearchDialog
-    └── tests/                één Qt Test-project per onderdeel
+    ├── tests/                één Qt Test-project per onderdeel
+    └── third_party/eigen/    Eigen 3.4.0 (alleen headers, MPL2-licentie), gebruikt door ProgressPredictor
 
 fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C, emWin): leest UART-regels, tekent het TFT-scherm en stuurt de LED aan
 ```
@@ -294,9 +299,10 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h`, `CardioBlockWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`), gebruikt in `StatisticsWidget.cpp` |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
-| 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM` en `SCREEN ACHIEVEMENTS`; verder `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent vijf schermen op de TFT (ook "Niet gestart") zonder flikkeren en laat de LED knipperen) |
+| 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM`, `SCREEN ACHIEVEMENTS`, `RADAR` en `SCREEN STATS`; verder `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent zes schermen op de TFT (ook "Niet gestart" en de radar met `GUI_FillPolygon`) zonder flikkeren en laat de LED knipperen) |
 | 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en categorie, met uitleg per oefening), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts), `AchievementsWidget.cpp` (alle achievements met status), `HistoryWidget.cpp` (workoutgeschiedenis met details), `StatisticsWidget.cpp` (belasting per spiergroep per periode) |
 | 53 Unit tests | `tests/` |
+| 58 Externe library | `ProgressPredictor.cpp` (Eigen: QR-ontbinding voor de kleinste-kwadratenlijn door je 1RM per dag), `third_party/eigen/` |
 
 ## Git-werkwijze
 
@@ -308,4 +314,4 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 - Grafische interface: body map (inloggen, workout invoeren, geschiedenis en statistieken zijn klaar).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Bug ticket (54, 55), externe library (58) en OpenGL (57), zie vereistenlijst.
+- Bug ticket (54, 55) en OpenGL (57), zie vereistenlijst.
