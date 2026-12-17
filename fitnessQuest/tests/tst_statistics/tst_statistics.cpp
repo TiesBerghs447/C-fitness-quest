@@ -16,6 +16,7 @@ private slots:
     void loadIsSplitOverMuscleByPercentage();
     void asyncResultEqualsSyncResult();
     void everyMuscleBelongsToTheRightGroup();
+    void everyGroupHasARadarAxis();
     void inclineBurnsMoreCaloriesAndGivesMoreXP();
 };
 
@@ -84,6 +85,17 @@ void TstStatistics::everyMuscleBelongsToTheRightGroup()
     QCOMPARE(fq::groupOf(fq::Muscle::VastusMedialis), fq::MuscleGroup::Quadriceps);
     QCOMPARE(fq::groupOf(fq::Muscle::TensorFasciaeLatae), fq::MuscleGroup::Abductors);
     QCOMPARE(fq::groupOf(fq::Muscle::NeckExtensors), fq::MuscleGroup::Neck);
+}
+
+// De radar op het TFT-scherm heeft zes assen: armen en benen bundelen meerdere groepen.
+void TstStatistics::everyGroupHasARadarAxis()
+{
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Back), fq::RadarAxis::Back);
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Abs), fq::RadarAxis::Core);
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Neck), fq::RadarAxis::Shoulders);
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Forearms), fq::RadarAxis::Arms);
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Calves), fq::RadarAxis::Legs);
+    QCOMPARE(fq::radarAxisOf(fq::MuscleGroup::Abductors), fq::RadarAxis::Legs);
 }
 
 // 5 km in 60 minuten wandelen op 10 % helling kost volgens ACSM veel meer dan vlak.

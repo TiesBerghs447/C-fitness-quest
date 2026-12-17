@@ -18,7 +18,8 @@ INCLUDEPATH += \
     src/exercises \
     src/achievements \
     src/managers \
-    src/ui
+    src/ui \
+    third_party/eigen   # Eigen 3.4.0 (alleen headers), voor ProgressPredictor
 
 # =========================
 # Source files
@@ -34,6 +35,7 @@ SOURCES += \
     src/models/ExerciseDatabase.cpp \
     src/models/RecoveryDatabase.cpp \
     src/models/CardioDatabase.cpp \
+    src/models/ProgressPredictor.cpp \
     src/models/ExerciseDefinition.cpp \
     src/models/MuscleProgress.cpp \
     src/models/Set.cpp \
@@ -67,6 +69,7 @@ HEADERS += \
     src/models/ExerciseDatabase.h \
     src/models/RecoveryDatabase.h \
     src/models/CardioDatabase.h \
+    src/models/ProgressPredictor.h \
     src/models/ExerciseDefinition.h \
     src/models/Muscle.h \
     src/models/MuscleGroup.h \
