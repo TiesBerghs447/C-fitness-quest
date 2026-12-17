@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QStackedWidget>
 #include <QStandardPaths>
+#include <QTimer>
 #include <exception>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -127,6 +128,24 @@ MainWindow::MainWindow(QWidget *parent)
     connect(pages, &QStackedWidget::currentChanged, this, &MainWindow::updateBoardScreen);
     connect(workoutWidget, &WorkoutWidget::workoutStarted, this, &MainWindow::updateBoardScreen);
     updateBoardScreen();   // bij het starten staat het inlogscherm open
+
+    // Hartslag: elke 2 seconden "PING", zodat het bord weet dat Fitness Quest draait. Hoort het
+    // bord 5 seconden niets, dan toont het "Niet gestart". Zit het bord nog niet aan de pc, dan
+    // proberen we elke 2 seconden opnieuw te verbinden en sturen we meteen het juiste scherm.
+    // Vereiste 41: dynamic memory allocation (new)
+    // De timer wordt met new gemaakt met this als parent; Qt ruimt hem op als het venster sluit.
+    auto* heartbeat = new QTimer(this);
+    connect(heartbeat, &QTimer::timeout, this, [this] {
+        if (serial.isConnected())
+        {
+            serial.send("PING");
+        }
+        else if (serial.connectToBoard())
+        {
+            updateBoardScreen();
+        }
+    });
+    heartbeat->start(2000);
     connect(workoutWidget, &WorkoutWidget::statsChanged, this, [this](const QString& duration, double volumeKg) {
         serial.send(QString("STATS %1 %2").arg(duration).arg(volumeKg, 0, 'f', 0));
     });

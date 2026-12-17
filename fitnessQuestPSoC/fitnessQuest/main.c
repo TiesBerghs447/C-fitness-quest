@@ -25,6 +25,7 @@ typedef enum { LED_IDLE, LED_REST, LED_DONE, LED_LEVELUP, LED_ACHIEVEMENT } led_
 typedef enum { SCREEN_LOGIN, SCREEN_WELCOME, SCREEN_WORKOUT, SCREEN_ACHIEVEMENTS } screen_t;
 
 #define MAX_ITEMS 3
+#define OFFLINE_AFTER_MS 5000   // zo lang geen bericht van de app = app is niet gestart
 
 typedef struct
 {
@@ -40,7 +41,11 @@ static uint32_t t = 0;            // ms sinds het LED-patroon startte
 static uint32_t restMs = 0;       // lengte van de huidige rust
 static bool restFinished = false; // true na de rust, tot de volgende rust begint
 
-static screen_t screen = SCREEN_LOGIN;
+static screen_t screen = SCREEN_LOGIN;  // scherm dat de app wil (blijft bijgehouden, ook offline)
+static bool appOnline = false;           // false tot de app iets stuurt (PING of een ander commando)
+static uint32_t silentMs = 0;            // ms sinds het laatste bericht van de app
+static int offlineDots = 0;
+static uint32_t offlineMs = 0;
 static bool screenDirty = true;   // hele scherm opnieuw opbouwen
 
 static char userName[24] = "";
@@ -95,6 +100,36 @@ static void drawHeader(const char *title)
     GUI_SetColor(GUI_DARKCYAN);
     GUI_FillRect(0, 0, 239, 39);
     drawCentered(title, 8, GUI_WHITE, &GUI_Font24B_ASCII);
+}
+
+// ---------- scherm: app niet gestart ----------
+
+static void drawOfflineScreen(void)
+{
+    drawHeader("FITNESS QUEST");
+    GUI_SetColor(GUI_DARKRED);
+    GUI_FillCircle(120, 110, 26);
+    GUI_SetTextMode(GUI_TM_TRANS);            // "!" zonder zwart vlak op de rode cirkel
+    drawCentered("!", 98, GUI_WHITE, &GUI_Font24B_ASCII);
+    GUI_SetTextMode(GUI_TM_NORMAL);
+    drawCentered("Niet gestart", 160, GUI_WHITE, &GUI_Font24B_ASCII);
+    drawCentered("Start Fitness Quest", 200, GUI_GRAY, &GUI_Font16_ASCII);
+    drawCentered("op je pc", 220, GUI_GRAY, &GUI_Font16_ASCII);
+    offlineDots = 0;
+    offlineMs = 0;
+}
+
+// Drie puntjes die om de 500 ms bijkomen: "wachten op de app"
+static void updateOfflineDots(void)
+{
+    if (++offlineMs < 500) return;
+    offlineMs = 0;
+    offlineDots = (offlineDots + 1) % 4;
+    char dots[8] = "";
+    for (int i = 0; i < offlineDots; i++) strcat(dots, ". ");
+    GUI_SetBkColor(GUI_BLACK);
+    GUI_ClearRect(80, 240, 159, 262);
+    drawCentered(dots, 242, GUI_DARKCYAN, &GUI_Font24B_ASCII);
 }
 
 // ---------- scherm: inloggen ----------
@@ -304,6 +339,22 @@ static void switchScreen(screen_t next)
 // Een regel van de PC (zonder newline) verwerken
 static void handle(const char *line)
 {
+    if (strcmp(line, "BYE") == 0)
+    {
+        // App sluit af: meteen "Niet gestart" tonen
+        silentMs = OFFLINE_AFTER_MS;
+        return;
+    }
+
+    silentMs = 0;
+    if (!appOnline)
+    {
+        // Eerste bericht na offline: het gewenste scherm opnieuw tekenen
+        appOnline = true;
+        screenDirty = true;
+    }
+    if (strcmp(line, "PING") == 0) return;   // alleen hartslag
+
     if (strncmp(line, "STATS ", 6) == 0)
     {
         char d[16];
@@ -402,7 +453,22 @@ int main(void)
         cyhal_gpio_write(CYBSP_USER_LED, ledOn() ? CYBSP_LED_STATE_ON : CYBSP_LED_STATE_OFF);
 
         // Bij een ander scherm alles opnieuw opbouwen, daarna alleen wijzigingen tekenen
-        if (screenDirty)
+        // Lang niets gehoord: de app is niet gestart (of afgesloten)
+        if (silentMs < OFFLINE_AFTER_MS) silentMs++;
+        if (appOnline && silentMs >= OFFLINE_AFTER_MS)
+        {
+            appOnline = false;
+            mode = LED_IDLE;
+            screenDirty = true;
+        }
+
+        if (screenDirty && !appOnline)
+        {
+            drawOfflineScreen();
+            screenDirty = false;
+            messageDirty = true;
+        }
+        else if (screenDirty)
         {
             switch (screen) {
             case SCREEN_LOGIN:        drawLoginScreen(); break;
@@ -414,8 +480,9 @@ int main(void)
             messageDirty = true;
         }
 
-        if (screen == SCREEN_LOGIN)   updateSpinner();
-        if (screen == SCREEN_WORKOUT) { updateStats(); updateRest(); }
+        if (!appOnline)                    updateOfflineDots();
+        else if (screen == SCREEN_LOGIN)   updateSpinner();
+        else if (screen == SCREEN_WORKOUT) { updateStats(); updateRest(); }
 
         if (messageDirty) { drawMessage(); messageDirty = false; }
         if (messageMs > 0 && --messageMs == 0) { message[0] = '\0'; messageDirty = true; }
