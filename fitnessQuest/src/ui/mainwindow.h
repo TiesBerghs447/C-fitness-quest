@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QString>
 
+#include "SerialConnection.h"
 #include "UserManager.h"
 
 QT_BEGIN_NAMESPACE
@@ -42,6 +43,7 @@ private slots:
 private:
     Ui::MainWindow *ui;
     UserManager userManager;   // gewoon lid (geen parent), dus geen dubbele delete
+    SerialConnection serial;   // verbinding met het PSoC-bord
     QString savePath;
     QStackedWidget* stack;
     QStackedWidget* pages;

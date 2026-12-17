@@ -112,6 +112,14 @@ MainWindow::MainWindow(QWidget *parent)
     connect(workoutWidget, &WorkoutWidget::workoutSaved, this, &MainWindow::onWorkoutSaved);
     // De knop "Start workout" op het dashboard opent de workoutpagina (eigen signal van DashboardWidget).
     connect(dashboard, &DashboardWidget::startWorkoutClicked, this, [this] { pages->setCurrentWidget(workoutWidget); });
+
+    // Vereiste 59: project that communicates (e.g. UART, BT) with hardware
+    // De app stuurt de rusttimer naar het PSoC-bord, dat de LED laat knipperen. Is er geen bord
+    // aangesloten, dan doet send() niets en werkt de app gewoon.
+    serial.connectToBoard();
+    connect(workoutWidget, &WorkoutWidget::restStarted, this,
+            [this](int seconds) { serial.send(QString("REST %1").arg(seconds)); });
+    connect(workoutWidget, &WorkoutWidget::restFinished, this, [this] { serial.send("REST_DONE"); });
 }
 
 // Vereiste 24: at least 2 destructors
@@ -160,8 +168,13 @@ void MainWindow::onWorkoutSaved(std::shared_ptr<Workout> workout)
 
     int xp = workout->getTotalXP(user->getWeight());
     user->addWorkout(workout);
+    int oldLevel = user->getLevel();
     user->addXP(xp);
     dashboard->showUser(*user);
+    if (user->getLevel() > oldLevel)
+    {
+        serial.send("LEVELUP");
+    }
     saveUsers();
 
     QMessageBox::information(this, "Workout opgeslagen",

@@ -13,6 +13,7 @@ class QLabel;
 class QPushButton;
 class QSpinBox;
 class QVBoxLayout;
+class QTimer;
 
 namespace fq
 {
@@ -30,9 +31,13 @@ public:
 
 signals:
     void changed();                           // er is iets aangepast: andere widgets kunnen verversen
+    void restStarted(int seconds);
+    void restTick(int secondsLeft);
+    void restFinished();
 
 private slots:
     void addSetRow();
+    void onRestTick();
 
 private:
     struct SetRow
@@ -47,6 +52,11 @@ private:
     QString name;
     QVBoxLayout* rowsLayout;
     std::vector<SetRow> rows;
+
+    QSpinBox* restEdit;     // ingestelde rusttijd in seconden
+    QLabel* restLabel;      // toont de aftelling
+    QTimer* restTimer;
+    int restRemaining = 0;
 };
 }
 

@@ -7,6 +7,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
+#include <QTimer>
 
 namespace fq
 {
@@ -17,12 +18,26 @@ ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, QWidget* p
     rowsLayout = new QVBoxLayout;
     auto* addSetButton = new QPushButton("+ set", this);
 
+    restEdit = new QSpinBox(this);
+    restEdit->setRange(10, 600);
+    restEdit->setValue(90);
+    restEdit->setSuffix(" s rust");
+    restLabel = new QLabel("Rust: -", this);
+    restTimer = new QTimer(this);
+
+    auto* restRow = new QHBoxLayout;
+    restRow->addWidget(restEdit);
+    restRow->addWidget(restLabel);
+    restRow->addStretch();
+
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(title);
+    layout->addLayout(restRow);
     layout->addLayout(rowsLayout);
     layout->addWidget(addSetButton);
 
     connect(addSetButton, &QPushButton::clicked, this, &ExerciseBlockWidget::addSetRow);
+    connect(restTimer, &QTimer::timeout, this, &ExerciseBlockWidget::onRestTick);
 
     addSetRow();   // een blok begint met één set
 }
@@ -67,8 +82,16 @@ void ExerciseBlockWidget::addSetRow()
     // Elke wijziging in een rij wordt doorgegeven met het ene signal changed().
     connect(row.weight, &QDoubleSpinBox::valueChanged, this, &ExerciseBlockWidget::changed);
     connect(row.reps, &QSpinBox::valueChanged, this, &ExerciseBlockWidget::changed);
-    connect(row.done, &QCheckBox::toggled, this, &ExerciseBlockWidget::changed);
-
+    connect(row.done, &QCheckBox::toggled, this, [this](bool checked) {
+        emit changed();
+        if (checked)
+        {
+            restRemaining = restEdit->value();
+            restLabel->setText(QString("Rust: %1 s").arg(restRemaining));
+            restTimer->start(1000);
+            emit restStarted(restRemaining);
+        }
+    });
     rows.push_back(row);
     emit changed();
 }
@@ -104,5 +127,19 @@ double ExerciseBlockWidget::totalVolume() const
         }
     }
     return volume;
+}
+
+void ExerciseBlockWidget::onRestTick()
+{
+    --restRemaining;
+    restLabel->setText(QString("Rust: %1 s").arg(restRemaining));
+    emit restTick(restRemaining);
+
+    if (restRemaining <= 0)
+    {
+        restTimer->stop();
+        restLabel->setText("Rust: klaar");
+        emit restFinished();
+    }
 }
 }

@@ -33,6 +33,10 @@ signals:
     // Het scherm weet niets van gebruikers: het meldt alleen dat er een workout klaar is.
     void workoutSaved(std::shared_ptr<Workout> workout);
 
+    // Rustsignalen van de blokken, doorgegeven aan het hoofdvenster
+    void restStarted(int seconds);
+    void restFinished();
+
 private slots:
     void onAddExerciseClicked();
     void onSaveClicked();

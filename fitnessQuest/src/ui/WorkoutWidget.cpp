@@ -73,6 +73,9 @@ void WorkoutWidget::onAddExerciseClicked()
     blocks.push_back(block);
     blocksLayout->insertWidget(blocksLayout->count() - 1, block);
     connect(block, &ExerciseBlockWidget::changed, this, &WorkoutWidget::updateVolume);
+    // De rustsignalen van het blok geven we door aan buiten het scherm (hoofdvenster, PSoC).
+    connect(block, &ExerciseBlockWidget::restStarted, this, &WorkoutWidget::restStarted);
+    connect(block, &ExerciseBlockWidget::restFinished, this, &WorkoutWidget::restFinished);
 }
 
 // Vereiste 46: useful usage of nullptr
