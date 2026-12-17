@@ -12,6 +12,8 @@ SOURCES += tst_savemanager.cpp \
            ../../src/models/Workout.cpp \
            ../../src/models/Set.cpp \
            ../../src/models/ExerciseDatabase.cpp \
+           ../../src/models/RecoveryDatabase.cpp \
+           ../../src/models/CardioDatabase.cpp \
            ../../src/models/ExerciseDefinition.cpp \
            ../../src/exercises/Exercise.cpp \
            ../../src/exercises/StrengthExercise.cpp

@@ -1,6 +1,11 @@
 #include <QtTest>
 #include <algorithm>
 #include "Achievements.h"
+#include "User.h"
+#include "Workout.h"
+#include "StrengthExercise.h"
+#include "ExerciseDefinition.h"
+#include "Set.h"
 
 // Vereiste 53: test-driven development (= written test plan or unit tests)
 // TstAchievements test de regels van Achievements: een nieuwe gebruiker heeft er nog geen, en
@@ -14,6 +19,7 @@ private slots:
     void levelFiveUnlocksLevelAchievement();
     void sixDayStreakIsNotEnough();
     void getAllListsEveryAchievementWithStatus();
+    void heavySetUnlocksHundredKgClub();
 };
 
 static bool contains(const std::vector<std::string>& list, const std::string& name)
@@ -60,6 +66,23 @@ void TstAchievements::getAllListsEveryAchievementWithStatus()
     {
         QCOMPARE(status.unlocked, contains(fq::Achievements::getUnlocked(user), status.name));
     }
+}
+
+// Een workout met één set van 100 kg ontgrendelt "100 kg club" en "First workout",
+// maar nog niet "Flexibel" (daarvoor zijn 20 stretch-sets nodig).
+void TstAchievements::heavySetUnlocksHundredKgClub()
+{
+    fq::User user("ties", "geheim", 80.0, 180.0);
+    auto squat = std::make_shared<fq::StrengthExercise>(std::make_shared<const fq::ExerciseDefinition>());
+    squat->addSet(fq::Set(100.0, 5));
+    auto workout = std::make_shared<fq::Workout>(QDate::currentDate());
+    workout->addExercise(squat);
+    user.addWorkout(workout);
+
+    const auto unlocked = fq::Achievements::getUnlocked(user);
+    QVERIFY(contains(unlocked, "100 kg club"));
+    QVERIFY(contains(unlocked, "First workout"));
+    QVERIFY(!contains(unlocked, "Flexibel"));
 }
 
 QTEST_APPLESS_MAIN(TstAchievements)
