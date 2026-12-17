@@ -1,18 +1,100 @@
 #include "Achievements.h"
 
+#include "Workout.h"
+#include "StrengthExercise.h"
+#include "ExerciseDefinition.h"
+#include "Set.h"
+
+#include <QDate>
 #include <algorithm>
 #include <functional>
+#include <set>
 
 namespace fq
 {
 namespace
 {
+// Alle getallen die de achievements nodig hebben, één keer berekend uit de opgeslagen workouts.
+// Zo hoeft niet elke regel opnieuw door alle workouts, oefeningen en sets te lopen.
+struct Totals
+{
+    int sets = 0;
+    int reps = 0;
+    double volumeKg = 0.0;
+    double heaviestKg = 0.0;
+    int physioSets = 0;
+    int stretchSets = 0;
+    int weekendWorkouts = 0;
+    int bigWorkouts = 0;              // workouts met 5 of meer oefeningen
+    std::set<std::string> exercises;  // verschillende oefeningen die ooit gedaan zijn
+    std::set<int> categories;         // verschillende spiergroepen/categorieën
+};
+
+// Vereiste 43: 2 useful (modern) call-by-references
+// user komt binnen als const referentie: alle workouts worden gelezen zonder het account te kopiëren.
+Totals computeTotals(const User& user)
+{
+    Totals totals;
+    for (const auto& workout : user.getWorkouts())
+    {
+        if (workout == nullptr)
+        {
+            continue;
+        }
+
+        const int day = workout->getDate().dayOfWeek();   // 6 = zaterdag, 7 = zondag
+        if (day >= 6)
+        {
+            ++totals.weekendWorkouts;
+        }
+        if (workout->getExerciseCount() >= 5)
+        {
+            ++totals.bigWorkouts;
+        }
+
+        for (const auto& exercise : workout->getExercises())
+        {
+            // Vereiste 27: useful proven (dynamic) polymorphism
+            // De workout bewaart gewone Exercise-pointers. Alleen een StrengthExercise heeft sets,
+            // dus met dynamic_pointer_cast vragen we tijdens het draaien welk soort oefening het is.
+            // Vereiste 46: useful usage of nullptr
+            // Is het geen krachtoefening (bijvoorbeeld cardio), dan geeft de cast nullptr en slaan we hem over.
+            const auto strength = std::dynamic_pointer_cast<StrengthExercise>(exercise);
+            if (strength == nullptr)
+            {
+                continue;
+            }
+
+            const ExerciseCategory category = strength->getDefinition().getCategory();
+            totals.exercises.insert(strength->getName());
+            totals.categories.insert(static_cast<int>(category));
+            totals.volumeKg += strength->getTotalVolume(user.getWeight());
+
+            for (const Set& set : strength->getSets())
+            {
+                ++totals.sets;
+                totals.reps += set.getReps();
+                totals.heaviestKg = std::max(totals.heaviestKg, set.getWeightKg());
+                if (category == ExerciseCategory::Physio)
+                {
+                    ++totals.physioSets;
+                }
+                else if (category == ExerciseCategory::Mobility)
+                {
+                    ++totals.stretchSets;
+                }
+            }
+        }
+    }
+    return totals;
+}
+
 struct Rule
 {
     std::string name;
     std::string description;
     int target;
-    std::function<int(const User&)> progress;   // hoe ver de gebruiker nu is
+    std::function<int(const User&, const Totals&)> progress;   // hoe ver de gebruiker nu is
 };
 
 // Vereiste 49: useful usage of a lambda function
@@ -20,15 +102,49 @@ struct Rule
 // achievement toevoegen is één regel in deze lijst, de rest van de code blijft gelijk.
 // Vereiste 45: useful container class
 // De vector houdt de achievements in vaste volgorde, zodat de UI ze netjes kan tonen.
+// Vereiste 12: no globals, but statics if needed
+// De lijst is een static binnen de functie: hij wordt één keer gemaakt en is niet globaal zichtbaar.
 const std::vector<Rule>& rules()
 {
     static const std::vector<Rule> list = {
-        {"First workout", "Sla je eerste workout op", 1,  [](const User& u) { return u.getWorkoutCount(); }},
-        {"10 workouts",   "Sla 10 workouts op",       10, [](const User& u) { return u.getWorkoutCount(); }},
-        {"25 workouts",   "Sla 25 workouts op",       25, [](const User& u) { return u.getWorkoutCount(); }},
-        {"Level 5",       "Bereik level 5",           5,  [](const User& u) { return u.getLevel(); }},
-        {"Level 10",      "Bereik level 10",          10, [](const User& u) { return u.getLevel(); }},
-        {"7 day streak",  "Train 7 dagen op rij",     7,  [](const User& u) { return u.getStreak(); }}
+        // Aantal workouts
+        {"First workout", "Sla je eerste workout op", 1,   [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+        {"5 workouts",    "Sla 5 workouts op",        5,   [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+        {"10 workouts",   "Sla 10 workouts op",       10,  [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+        {"25 workouts",   "Sla 25 workouts op",       25,  [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+        {"50 workouts",   "Sla 50 workouts op",       50,  [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+        {"100 workouts",  "Sla 100 workouts op",      100, [](const User& u, const Totals&) { return u.getWorkoutCount(); }},
+
+        // Level
+        {"Level 5",  "Bereik level 5",  5,  [](const User& u, const Totals&) { return u.getLevel(); }},
+        {"Level 10", "Bereik level 10", 10, [](const User& u, const Totals&) { return u.getLevel(); }},
+        {"Level 20", "Bereik level 20", 20, [](const User& u, const Totals&) { return u.getLevel(); }},
+
+        // Streak
+        {"3 day streak",  "Train 3 dagen op rij",  3,  [](const User& u, const Totals&) { return u.getStreak(); }},
+        {"7 day streak",  "Train 7 dagen op rij",  7,  [](const User& u, const Totals&) { return u.getStreak(); }},
+        {"30 day streak", "Train 30 dagen op rij", 30, [](const User& u, const Totals&) { return u.getStreak(); }},
+
+        // Sets, herhalingen en gewicht
+        {"100 sets",       "Voltooi 100 sets",                    100,    [](const User&, const Totals& t) { return t.sets; }},
+        {"500 sets",       "Voltooi 500 sets",                    500,    [](const User&, const Totals& t) { return t.sets; }},
+        {"1000 reps",      "Doe in totaal 1000 herhalingen",      1000,   [](const User&, const Totals& t) { return t.reps; }},
+        {"10 ton",         "Til in totaal 10.000 kg",             10000,  [](const User&, const Totals& t) { return static_cast<int>(t.volumeKg); }},
+        {"100 ton",        "Til in totaal 100.000 kg",            100000, [](const User&, const Totals& t) { return static_cast<int>(t.volumeKg); }},
+        {"100 kg club",    "Doe een set met minstens 100 kg",     100,    [](const User&, const Totals& t) { return static_cast<int>(t.heaviestKg); }},
+
+        // Afwisseling
+        {"Ontdekker",      "Doe 10 verschillende oefeningen",     10, [](const User&, const Totals& t) { return static_cast<int>(t.exercises.size()); }},
+        {"Allrounder",     "Doe 25 verschillende oefeningen",     25, [](const User&, const Totals& t) { return static_cast<int>(t.exercises.size()); }},
+        {"Hele lichaam",   "Train 8 verschillende spiergroepen",  8,  [](const User&, const Totals& t) { return static_cast<int>(t.categories.size()); }},
+        {"Volle sessie",   "Doe 5 workouts met 5+ oefeningen",    5,  [](const User&, const Totals& t) { return t.bigWorkouts; }},
+
+        // Herstel
+        {"Flexibel",       "Voltooi 20 sets stretchen",           20, [](const User&, const Totals& t) { return t.stretchSets; }},
+        {"Blessurevrij",   "Voltooi 20 sets fysio-oefeningen",    20, [](const User&, const Totals& t) { return t.physioSets; }},
+
+        // Planning
+        {"Weekendstrijder", "Train 10 keer in het weekend",       10, [](const User&, const Totals& t) { return t.weekendWorkouts; }}
     };
     return list;
 }
@@ -41,10 +157,12 @@ const std::vector<Rule>& rules()
 // user is een const referentie: geen kopie van het hele account en de functie kan het niet wijzigen.
 std::vector<AchievementStatus> Achievements::getAll(const User& user)
 {
+    const Totals totals = computeTotals(user);   // één keer rekenen voor alle regels
+
     std::vector<AchievementStatus> result;
     for (const Rule& rule : rules())
     {
-        const int current = std::min(rule.progress(user), rule.target);
+        const int current = std::min(rule.progress(user, totals), rule.target);
         result.push_back({rule.name, rule.description, current >= rule.target, current, rule.target});
     }
     return result;
