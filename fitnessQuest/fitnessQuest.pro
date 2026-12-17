@@ -73,6 +73,7 @@ HEADERS += \
     src/models/ExerciseDefinition.h \
     src/models/Muscle.h \
     src/models/MuscleGroup.h \
+    src/models/WorkoutPreset.h \
     src/models/MuscleProgress.h \
     src/models/Set.h \
     src/models/Utils.h \

@@ -18,6 +18,7 @@ private slots:
     void corruptFileThrows();
     void savedWorkoutsComeBackAfterLoading();
     void savedCardioComesBackAfterLoading();
+    void savedPresetsComeBackAfterLoading();
 };
 
 // Opslaan en daarna laden moet dezelfde gebruiker teruggeven, en het wachtwoord moet nog werken.
@@ -148,6 +149,29 @@ void TstSaveManager::savedCardioComesBackAfterLoading()
     QCOMPARE(loadedRun->getDistanceKm(), 5.25);
     QCOMPARE(static_cast<int>(loadedRun->getAvgHeartRate()), 150);
     QCOMPARE(loadedRun->getInclinePercent(), 8.5);
+}
+
+// Een preset bewaart alleen namen, in vaste volgorde: na laden moet de volgorde gelijk zijn.
+void TstSaveManager::savedPresetsComeBackAfterLoading()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("users.json");
+
+    std::vector<std::unique_ptr<fq::User>> original;
+    original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
+    original[0]->savePreset(fq::WorkoutPreset("Push", {"Bench Press", "Overhead Press", "Treadmill Run"}));
+    original[0]->savePreset(fq::WorkoutPreset("Benen", {"Squat"}));
+    QVERIFY(fq::SaveManager::saveUsers(original, path));
+
+    std::vector<std::unique_ptr<fq::User>> loaded;
+    QVERIFY(fq::SaveManager::loadUsers(loaded, path));
+
+    const auto& presets = loaded[0]->getPresets();
+    QCOMPARE(presets.size(), std::size_t(2));
+    QCOMPARE(presets[0].getName(), std::string("Push"));
+    QCOMPARE(presets[0].getExercises(),
+             (std::vector<std::string>{"Bench Press", "Overhead Press", "Treadmill Run"}));
+    QCOMPARE(presets[1].getName(), std::string("Benen"));
 }
 
 QTEST_APPLESS_MAIN(TstSaveManager)

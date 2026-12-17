@@ -5,7 +5,10 @@
 #include "ExerciseDatabase.h"
 #include "ExerciseSearchDialog.h"
 
+#include <QComboBox>
 #include <QDate>
+#include <QInputDialog>
+#include <QMessageBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -29,6 +32,11 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     startButton = new QPushButton("Start workout", this);
     saveButton = new QPushButton("Workout opslaan", this);
     addExerciseButton = new QPushButton("+ Oefening toevoegen", this);
+    presetCombo = new QComboBox(this);
+    presetCombo->setMinimumWidth(160);
+    loadPresetButton = new QPushButton("Preset laden", this);
+    savePresetButton = new QPushButton("Opslaan als preset", this);
+    removePresetButton = new QPushButton("Preset verwijderen", this);
     timer = new QTimer(this);
 
     // De blokken staan in een scrollgebied, zodat er genoeg oefeningen passen.
@@ -47,8 +55,19 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     topBar->addWidget(startButton);
     topBar->addWidget(saveButton);
 
+    // Presets: een opgeslagen lijst oefeningen in één klik als blokken neerzetten
+    auto* presetBar = new QHBoxLayout;
+    presetBar->addWidget(new QLabel("Preset:", this));
+    presetBar->addWidget(presetCombo);
+    presetBar->addWidget(loadPresetButton);
+    presetBar->addStretch();
+    presetBar->addWidget(savePresetButton);
+    presetBar->addWidget(removePresetButton);
+    setPresets({});
+
     auto* layout = new QVBoxLayout(this);
     layout->addLayout(topBar);
+    layout->addLayout(presetBar);
     layout->addWidget(scroll, 1);
     layout->addWidget(addExerciseButton);
 
@@ -58,6 +77,83 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     connect(saveButton, &QPushButton::clicked, this, &WorkoutWidget::onSaveClicked);
     connect(startButton, &QPushButton::clicked, this, &WorkoutWidget::onStartClicked);
     connect(timer, &QTimer::timeout, this, &WorkoutWidget::onTimerTick);
+    connect(loadPresetButton, &QPushButton::clicked, this, &WorkoutWidget::onLoadPresetClicked);
+    connect(savePresetButton, &QPushButton::clicked, this, &WorkoutWidget::onSavePresetClicked);
+    connect(removePresetButton, &QPushButton::clicked, this, &WorkoutWidget::onRemovePresetClicked);
+}
+
+void WorkoutWidget::setPresets(const std::vector<WorkoutPreset>& newPresets)
+{
+    presets = newPresets;
+    presetCombo->clear();
+    for (const WorkoutPreset& preset : presets)
+    {
+        presetCombo->addItem(QString::fromStdString(preset.getName()));
+    }
+    const bool any = !presets.empty();
+    presetCombo->setEnabled(any);
+    loadPresetButton->setEnabled(any);
+    removePresetButton->setEnabled(any);
+}
+
+// De oefeningen van de gekozen preset komen als lege blokken onder de blokken die er al staan.
+void WorkoutWidget::onLoadPresetClicked()
+{
+    const int index = presetCombo->currentIndex();
+    if (index < 0 || index >= static_cast<int>(presets.size()))
+    {
+        return;
+    }
+    for (const std::string& name : presets[index].getExercises())
+    {
+        addBlock(QString::fromStdString(name));
+    }
+}
+
+// De oefeningen die nu op het scherm staan, in dezelfde volgorde, worden een preset.
+void WorkoutWidget::onSavePresetClicked()
+{
+    std::vector<std::string> names;
+    for (int i = 0; i < blocksLayout->count(); ++i)
+    {
+        QWidget* widget = blocksLayout->itemAt(i)->widget();
+        if (auto* block = qobject_cast<ExerciseBlockWidget*>(widget))
+        {
+            names.push_back(block->exerciseName().toStdString());
+        }
+        else if (auto* cardio = qobject_cast<CardioBlockWidget*>(widget))
+        {
+            names.push_back(cardio->exerciseName().toStdString());
+        }
+    }
+    if (names.empty())
+    {
+        QMessageBox::information(this, "Preset", "Voeg eerst oefeningen toe, dan kun je ze als preset opslaan.");
+        return;
+    }
+
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, "Preset opslaan", "Naam van de preset (bv. Push):",
+                                               QLineEdit::Normal, presetCombo->currentText(), &ok).trimmed();
+    if (!ok || name.isEmpty())
+    {
+        return;
+    }
+    emit presetSaved(WorkoutPreset(name.toStdString(), names));
+}
+
+void WorkoutWidget::onRemovePresetClicked()
+{
+    const QString name = presetCombo->currentText();
+    if (name.isEmpty())
+    {
+        return;
+    }
+    if (QMessageBox::question(this, "Preset verwijderen", QString("Preset \"%1\" verwijderen?").arg(name))
+        == QMessageBox::Yes)
+    {
+        emit presetRemoved(name);
+    }
 }
 
 void WorkoutWidget::onAddExerciseClicked()
@@ -71,19 +167,24 @@ void WorkoutWidget::onAddExerciseClicked()
         return;
     }
 
+    addBlock(dialog.selectedExercise());
+}
+
+void WorkoutWidget::addBlock(const QString& name)
+{
     // Cardio krijgt een eigen blok met minuten en afstand, de rest een blok met sets.
-    const ExerciseDefinition* chosen = findDefinition(dialog.selectedExercise());
+    const ExerciseDefinition* chosen = findDefinition(name);
     if (chosen != nullptr && typeOf(chosen->getCategory()) == ExerciseType::Cardio)
     {
         // Op de loopband kun je een helling instellen, dus alleen daar tonen we dat veld.
         const bool treadmill = QString::fromStdString(chosen->getEquipment()).contains("loopband");
-        auto* cardio = new CardioBlockWidget(dialog.selectedExercise(), treadmill, this);
+        auto* cardio = new CardioBlockWidget(name, treadmill, this);
         cardioBlocks.push_back(cardio);
         blocksLayout->insertWidget(blocksLayout->count() - 1, cardio);
         return;
     }
 
-    auto* block = new ExerciseBlockWidget(dialog.selectedExercise(), this);
+    auto* block = new ExerciseBlockWidget(name, this);
     blocks.push_back(block);
     blocksLayout->insertWidget(blocksLayout->count() - 1, block);
     connect(block, &ExerciseBlockWidget::changed, this, &WorkoutWidget::updateVolume);
@@ -182,6 +283,32 @@ bool WorkoutWidget::isRunning() const
 
 void WorkoutWidget::onStartClicked()
 {
+    // Staan er nog geen oefeningen en heb je presets, dan kies je bij het starten meteen
+    // een preset of een lege workout.
+    if (!presets.empty() && blocks.empty() && cardioBlocks.empty())
+    {
+        QStringList choices{"Lege workout"};
+        for (const WorkoutPreset& preset : presets)
+        {
+            choices << QString::fromStdString(preset.getName());
+        }
+        bool ok = false;
+        const QString choice = QInputDialog::getItem(this, "Workout starten", "Kies een preset:",
+                                                     choices, 0, false, &ok);
+        if (!ok)
+        {
+            return;   // geannuleerd: de workout start niet
+        }
+        const int index = choices.indexOf(choice) - 1;   // -1 = lege workout
+        if (index >= 0)
+        {
+            for (const std::string& name : presets[index].getExercises())
+            {
+                addBlock(QString::fromStdString(name));
+            }
+        }
+    }
+
     elapsedSeconds = 0;
     updateTimerLabel();
     timer->start(1000);   // 1000 ms = elke seconde een tik

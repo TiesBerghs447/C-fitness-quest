@@ -9,6 +9,7 @@ private slots:
     void wrongPasswordIsRejected();
     void hashIsNotThePlainPassword();
     void sameHashAndSaltRestoreTheAccount();
+    void presetWithSameNameIsReplaced();
 };
 
 void TstUser::correctPasswordIsAccepted()
@@ -38,5 +39,21 @@ void TstUser::sameHashAndSaltRestoreTheAccount()
     QVERIFY(restored.checkPassword("geheim"));
 }
 
+// Een preset opnieuw opslaan met dezelfde naam werkt hem bij in plaats van een tweede te maken.
+void TstUser::presetWithSameNameIsReplaced()
+{
+    fq::User user("ties", "geheim", 80.0, 180.0);
+    user.savePreset(fq::WorkoutPreset("Push", {"Bench Press"}));
+    user.savePreset(fq::WorkoutPreset("Pull", {"Pull Up"}));
+    user.savePreset(fq::WorkoutPreset("Push", {"Bench Press", "Dips"}));
+
+    QCOMPARE(user.getPresets().size(), std::size_t(2));
+    QCOMPARE(user.getPresets()[0].getExercises().size(), std::size_t(2));
+
+    user.removePreset("Push");
+    QCOMPARE(user.getPresets().size(), std::size_t(1));
+    QCOMPARE(user.getPresets()[0].getName(), std::string("Pull"));
+}
+
 QTEST_APPLESS_MAIN(TstUser)
-#include "tst_user.moc"
+#include "tst_user.moc"

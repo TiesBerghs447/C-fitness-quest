@@ -148,6 +148,21 @@ bool SaveManager::saveUsers(const std::vector<std::unique_ptr<User>>& users, con
         }
         object["workouts"] = workoutsArray;
 
+        QJsonArray presetsArray;
+        for (const WorkoutPreset& preset : user->getPresets())
+        {
+            QJsonArray names;
+            for (const std::string& name : preset.getExercises())
+            {
+                names.append(QString::fromStdString(name));
+            }
+            QJsonObject presetObject;
+            presetObject["name"] = QString::fromStdString(preset.getName());
+            presetObject["exercises"] = names;
+            presetsArray.append(presetObject);
+        }
+        object["presets"] = presetsArray;
+
         array.append(object);
     }
 
@@ -204,6 +219,17 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
         for (const QJsonValue& workoutValue : object["workouts"].toArray())
         {
             user->addWorkout(workoutFromJson(workoutValue.toObject()));
+        }
+        // Oudere bestanden hebben geen "presets": dan blijft de lijst gewoon leeg.
+        for (const QJsonValue& presetValue : object["presets"].toArray())
+        {
+            const QJsonObject presetObject = presetValue.toObject();
+            std::vector<std::string> names;
+            for (const QJsonValue& name : presetObject["exercises"].toArray())
+            {
+                names.push_back(name.toString().toStdString());
+            }
+            user->savePreset(WorkoutPreset(presetObject["name"].toString().toStdString(), names));
         }
         users.push_back(std::move(user));
     }

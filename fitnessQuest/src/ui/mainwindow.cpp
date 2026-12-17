@@ -110,6 +110,24 @@ MainWindow::MainWindow(QWidget *parent)
     connect(loginWidget, &LoginWidget::accountCreated, this, &MainWindow::saveUsers);
     connect(logoutButton, &QPushButton::clicked, &userManager, &UserManager::logout);
     connect(workoutWidget, &WorkoutWidget::workoutSaved, this, &MainWindow::onWorkoutSaved);
+    // Presets horen bij de gebruiker: opslaan of verwijderen, bewaren in users.json en de lijst
+    // op het workoutscherm bijwerken.
+    connect(workoutWidget, &WorkoutWidget::presetSaved, this, [this](const WorkoutPreset& preset) {
+        if (User* user = userManager.getCurrentUser())
+        {
+            user->savePreset(preset);
+            workoutWidget->setPresets(user->getPresets());
+            saveUsers();
+        }
+    });
+    connect(workoutWidget, &WorkoutWidget::presetRemoved, this, [this](const QString& name) {
+        if (User* user = userManager.getCurrentUser())
+        {
+            user->removePreset(name.toStdString());
+            workoutWidget->setPresets(user->getPresets());
+            saveUsers();
+        }
+    });
     // De knop "Start workout" op het dashboard opent de workoutpagina (eigen signal van DashboardWidget).
     connect(dashboard, &DashboardWidget::startWorkoutClicked, this, [this] { pages->setCurrentWidget(workoutWidget); });
 
@@ -172,6 +190,7 @@ void MainWindow::showWelcome(const QString&)
         achievementsPage->showUser(*user);
         historyPage->showUser(*user);
         statsPage->showUser(*user);
+        workoutWidget->setPresets(user->getPresets());
     }
     pages->setCurrentIndex(0);
     stack->setCurrentWidget(welcomePage);

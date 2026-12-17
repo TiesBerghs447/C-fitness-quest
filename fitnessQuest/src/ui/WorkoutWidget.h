@@ -9,7 +9,9 @@
 #include "ExerciseDefinition.h"
 #include "StrengthExercise.h"
 #include "Workout.h"
+#include "WorkoutPreset.h"
 
+class QComboBox;
 class QLabel;
 class QPushButton;
 class QTimer;
@@ -32,9 +34,16 @@ public:
 
     bool isRunning() const;   // true zolang de workouttimer loopt
 
+    // De presets van de ingelogde gebruiker in de keuzelijst zetten
+    void setPresets(const std::vector<WorkoutPreset>& presets);
+
 signals:
     // Het scherm weet niets van gebruikers: het meldt alleen dat er een workout klaar is.
     void workoutSaved(std::shared_ptr<Workout> workout);
+
+    // Ook presets bewaart het scherm niet zelf: het hoofdvenster zet ze bij de gebruiker.
+    void presetSaved(const WorkoutPreset& preset);
+    void presetRemoved(const QString& name);
 
     // Rustsignalen van de blokken, doorgegeven aan het hoofdvenster
     void workoutStarted();
@@ -50,17 +59,26 @@ private slots:
     void onStartClicked();
     void onTimerTick();
     void updateVolume();
+    void onLoadPresetClicked();
+    void onSavePresetClicked();
+    void onRemovePresetClicked();
 
 private:
     // Geeft nullptr als de naam niet in de lijst staat
     const ExerciseDefinition* findDefinition(const QString& name) const;
     void updateTimerLabel();
+    void addBlock(const QString& name);   // kracht- of cardioblok onderaan toevoegen
 
     QLabel* timerLabel;
     QLabel* volumeLabel;
     QPushButton* startButton;
     QPushButton* saveButton;
     QPushButton* addExerciseButton;
+    QComboBox* presetCombo;
+    QPushButton* loadPresetButton;
+    QPushButton* savePresetButton;
+    QPushButton* removePresetButton;
+    std::vector<WorkoutPreset> presets;   // kopie van de presets van de gebruiker
     QTimer* timer;
     int elapsedSeconds = 0;
 

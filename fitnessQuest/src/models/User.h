@@ -5,6 +5,8 @@
 #include <vector>
 #include <memory>
 
+#include "WorkoutPreset.h"
+
 namespace fq
 {
 class Workout;
@@ -30,6 +32,7 @@ private:
     int streak;
 
     std::vector<std::shared_ptr<Workout>> workouts;
+    std::vector<WorkoutPreset> presets;   // eigen workout-sjablonen
 
 public:
     User();
@@ -78,6 +81,11 @@ public:
     void addWorkout(std::shared_ptr<Workout> workout);
 
     int getWorkoutCount() const;
+
+    const std::vector<WorkoutPreset>& getPresets() const;
+    // Een preset met dezelfde naam wordt overschreven, zo kun je een sjabloon bijwerken.
+    void savePreset(const WorkoutPreset& preset);
+    void removePreset(const std::string& name);
 
     void addXP(int amount);
     void levelUp();

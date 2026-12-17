@@ -1,5 +1,7 @@
 #include "User.h"
 
+#include <algorithm>
+
 #include <QCryptographicHash>
 #include <QByteArray>
 #include <QUuid>
@@ -143,6 +145,35 @@ void User::addWorkout(std::shared_ptr<Workout> workout)
 int User::getWorkoutCount() const
 {
     return static_cast<int>(workouts.size());
+}
+
+const std::vector<WorkoutPreset>& User::getPresets() const
+{
+    return presets;
+}
+
+void User::savePreset(const WorkoutPreset& preset)
+{
+    // Vereiste 49: useful usage of a lambda function
+    // find_if zoekt met een lambda een preset met dezelfde naam.
+    auto existing = std::find_if(presets.begin(), presets.end(), [&preset](const WorkoutPreset& p) {
+        return p.getName() == preset.getName();
+    });
+    if (existing != presets.end())
+    {
+        *existing = preset;
+    }
+    else
+    {
+        presets.push_back(preset);
+    }
+}
+
+void User::removePreset(const std::string& name)
+{
+    presets.erase(std::remove_if(presets.begin(), presets.end(),
+                                 [&name](const WorkoutPreset& p) { return p.getName() == name; }),
+                  presets.end());
 }
 
 void User::addXP(int amount)

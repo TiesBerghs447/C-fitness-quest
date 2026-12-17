@@ -42,7 +42,8 @@ en achievements. Eindopdracht C++.
 | Geschiedenis: alle workouts (nieuwste eerst) met per workout de oefeningen, elke set, volume, XP en kcal (`HistoryWidget`) | klaar |
 | Statistieken: totalen en belasting per spiergroep voor 7 dagen, 30 dagen of alles, met een balk en de datum van de laatste training. Rekent op een aparte thread (`StatisticsWidget`, `Statistics`) | klaar |
 | Krachttrend per oefening op de statistiekenpagina: geschatte 1RM nu, stijging per week en voorspelling over 4 weken, met lineaire regressie (kleinste kwadraten) via de externe library Eigen (`ProgressPredictor`) | klaar |
-| Statistieken en body map in de UI | in aanbouw |
+| Presets: de oefeningen op het workoutscherm opslaan als sjabloon (bv. "Push") en later met "Preset laden" als lege blokken neerzetten, overschrijven of verwijderen. Bij "Start workout" op een leeg scherm kies je meteen een preset of een lege workout. Bewaard per gebruiker in `users.json` (`WorkoutPreset`) | klaar |
+| Body map in de UI | gepland |
 | Aanbevelingen voor de volgende training | gepland |
 
 ## Bouwen vanaf nul (build manual)
@@ -103,9 +104,9 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
 | `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, en dat een helling meer calorieën en XP geeft |
-| `tst_user` | wachtwoord hashen en controleren, account terugladen |
+| `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling |
+| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
 | `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
 
@@ -118,7 +119,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     ├── fitnessQuestAll.pro   app + alle tests
     ├── main.cpp              start alleen de QApplication en het hoofdvenster
     ├── src/
-    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ProgressPredictor, ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
+    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ProgressPredictor, WorkoutPreset, ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
@@ -275,7 +276,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 21, 22 Default- en parameterconstructors | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 23 Kopieerconstructors | `Set.cpp`, `MuscleProgress.cpp` |
 | 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
-| 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
+| 25 Member initialization | `Set.cpp`, `User.cpp`, `CardioExercise.cpp`, `WorkoutPreset.h` |
 | 26 Constructor forwarding | `CardioExercise.cpp` |
 | 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp`, `SaveManager.cpp` (`dynamic_cast` naar `StrengthExercise` of `CardioExercise`), `HistoryWidget.cpp`, `Achievements.cpp` (`dynamic_pointer_cast` om sets te tellen) |
 | 28 `this` | `Set.cpp`, `User.h` |
@@ -295,7 +296,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 46 `nullptr` | `UserManager.cpp`, `mainwindow.cpp` (`onWorkoutSaved`), `Achievements.cpp` |
 | 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
 | 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
-| 49 Lambda | `Achievements.cpp` |
+| 49 Lambda | `Achievements.cpp`, `User.cpp` (`find_if` en `remove_if` voor presets), `StatisticsWidget.cpp` |
 | 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h`, `CardioBlockWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`), gebruikt in `StatisticsWidget.cpp` |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
