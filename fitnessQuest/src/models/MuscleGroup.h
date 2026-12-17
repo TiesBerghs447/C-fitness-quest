@@ -118,6 +118,45 @@ inline const char* groupName(MuscleGroup group)
     }
     return "";
 }
+
+// De zes assen van de radar op het TFT-scherm: kleine spiergroepen tellen mee bij een grote,
+// zodat zes hoeken genoeg zijn voor een overzicht van je hele lichaam.
+enum class RadarAxis
+{
+    Back,
+    Chest,
+    Core,
+    Shoulders,
+    Arms,
+    Legs
+};
+
+constexpr int RadarAxisCount = 6;
+
+// Vereiste 33: correct usage of inline function
+// radarAxisOf() is net als groupOf() klein, staat in de header en wordt in de statistieken en
+// in de test gebruikt.
+inline RadarAxis radarAxisOf(MuscleGroup group)
+{
+    switch (group)
+    {
+    case MuscleGroup::Back:       return RadarAxis::Back;
+    case MuscleGroup::Chest:      return RadarAxis::Chest;
+    case MuscleGroup::Abs:        return RadarAxis::Core;
+    case MuscleGroup::Shoulders:
+    case MuscleGroup::Neck:       return RadarAxis::Shoulders;
+    case MuscleGroup::Biceps:
+    case MuscleGroup::Triceps:
+    case MuscleGroup::Forearms:   return RadarAxis::Arms;
+    case MuscleGroup::Glutes:
+    case MuscleGroup::Quadriceps:
+    case MuscleGroup::Hamstrings:
+    case MuscleGroup::Calves:
+    case MuscleGroup::Adductors:
+    case MuscleGroup::Abductors:  return RadarAxis::Legs;
+    }
+    return RadarAxis::Legs;   // komt niet voor: elke groep staat hierboven
+}
 }
 
 #endif // MUSCLEGROUP_H

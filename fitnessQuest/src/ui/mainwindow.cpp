@@ -123,6 +123,13 @@ MainWindow::MainWindow(QWidget *parent)
     // Het TFT-scherm volgt de app: andere pagina of een gestarte workout geeft een ander scherm.
     connect(pages, &QStackedWidget::currentChanged, this, &MainWindow::updateBoardScreen);
     connect(workoutWidget, &WorkoutWidget::workoutStarted, this, &MainWindow::updateBoardScreen);
+    // Andere periode gekozen terwijl de statistieken openstaan: de radar op het bord bijwerken.
+    connect(statsPage, &StatisticsWidget::radarChanged, this, [this] {
+        if (pages->currentWidget() == statsPage)
+        {
+            updateBoardScreen();
+        }
+    });
     updateBoardScreen();   // bij het starten staat het inlogscherm open
 
     // Hartslag: elke 2 seconden "PING", zodat het bord weet dat Fitness Quest draait. Hoort het
@@ -258,6 +265,21 @@ void MainWindow::updateBoardScreen()
                             .arg(QString::fromStdString(status.name)));
         }
         serial.send("SCREEN ACHIEVEMENTS");
+    }
+    else if (pages->currentWidget() == statsPage)
+    {
+        // "RADAR dagen nu(6) vorige(6)", elke waarde 0 tot 100, in de volgorde van RadarAxis.
+        QString radar = QString("RADAR %1").arg(statsPage->getPeriodDays());
+        for (int value : statsPage->getRadarCurrent())
+        {
+            radar += QString(" %1").arg(value);
+        }
+        for (int value : statsPage->getRadarPrevious())
+        {
+            radar += QString(" %1").arg(value);
+        }
+        serial.send(radar);
+        serial.send("SCREEN STATS");
     }
     else if (workoutWidget->isRunning())
     {

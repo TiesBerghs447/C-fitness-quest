@@ -3,6 +3,7 @@
 #include "Statistics.h"
 #include "MuscleGroup.h"
 #include "StrengthExercise.h"
+#include "ProgressPredictor.h"
 
 #include <QComboBox>
 #include <QHeaderView>
@@ -33,10 +34,20 @@ StatisticsWidget::StatisticsWidget(QWidget* parent)
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionMode(QAbstractItemView::NoSelection);
 
+    trendLabel = new QLabel(this);
+    trendTable = new QTableWidget(0, 4, this);
+    trendTable->setHorizontalHeaderLabels({"Oefening", "Geschatte 1RM nu", "Per week", "Over 4 weken"});
+    trendTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    trendTable->verticalHeader()->hide();
+    trendTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    trendTable->setSelectionMode(QAbstractItemView::NoSelection);
+
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(periodCombo);
     layout->addWidget(totalsLabel);
-    layout->addWidget(table);
+    layout->addWidget(table, 3);
+    layout->addWidget(trendLabel);
+    layout->addWidget(trendTable, 2);
 
     // Vereiste 52: useful usage of signals/slots
     // Een andere periode kiezen rekent de statistieken meteen opnieuw uit.
@@ -52,6 +63,36 @@ void StatisticsWidget::showUser(const User& user)
         workouts.push_back(*workout);
     }
     refresh();
+    showTrends(user);
+}
+
+// De trend kijkt altijd naar alle workouts, los van de gekozen periode: een lijn door
+// 7 dagen data zegt weinig.
+void StatisticsWidget::showTrends(const User& user)
+{
+    const std::vector<StrengthTrend> trends = ProgressPredictor::predict(user);
+
+    trendTable->setRowCount(0);
+    for (const StrengthTrend& trend : trends)
+    {
+        const int row = trendTable->rowCount();
+        trendTable->insertRow(row);
+        trendTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(trend.exercise)));
+        trendTable->setItem(row, 1, new QTableWidgetItem(QString("%1 kg").arg(trend.current1RM, 0, 'f', 1)));
+        trendTable->setItem(row, 2, new QTableWidgetItem(QString("%1%2 kg")
+                                                             .arg(trend.kgPerWeek >= 0 ? "+" : "")
+                                                             .arg(trend.kgPerWeek, 0, 'f', 1)));
+        trendTable->setItem(row, 3, new QTableWidgetItem(QString("%1 kg").arg(trend.predicted1RM, 0, 'f', 1)));
+    }
+
+    for (int column = 1; column < 4; ++column)
+    {
+        trendTable->resizeColumnToContents(column);
+    }
+
+    trendLabel->setText(trends.empty()
+                            ? QString("Krachttrend: train een oefening op minstens 3 dagen om een voorspelling te zien.")
+                            : QString("Krachttrend (lineaire regressie op je beste set per dag):"));
 }
 
 void StatisticsWidget::refresh()
@@ -60,11 +101,16 @@ void StatisticsWidget::refresh()
     const int days = periodCombo->currentData().toInt();
     const QDate from = QDate::currentDate().addDays(-days + 1);
     std::vector<Workout> selected;
+    std::vector<Workout> previous;   // de periode net daarvoor, even lang (leeg bij "Alles")
     for (const Workout& workout : workouts)
     {
         if (days == -1 || workout.getDate() >= from)
         {
             selected.push_back(workout);
+        }
+        else if (workout.getDate() >= from.addDays(-days))
+        {
+            previous.push_back(workout);
         }
     }
 
@@ -144,5 +190,42 @@ void StatisticsWidget::refresh()
     }
     table->resizeColumnToContents(0);
     table->resizeColumnToContents(2);
+
+    updateRadar(selected, previous);
+}
+
+int StatisticsWidget::getPeriodDays() const
+{
+    const int days = periodCombo->currentData().toInt();
+    return days == -1 ? 0 : days;
+}
+
+// Belasting per radaras voor deze en de vorige periode. Beide worden geschaald op hetzelfde
+// maximum, zodat je op het TFT-scherm ziet of je meer of minder deed dan de vorige periode.
+void StatisticsWidget::updateRadar(const std::vector<Workout>& current, const std::vector<Workout>& previous)
+{
+    const Statistics stats;
+    // Vereiste 49: useful usage of a lambda function
+    // Dezelfde berekening voor twee periodes: de lambda telt de spieren op per radaras.
+    auto loadPerAxis = [&](const std::vector<Workout>& period) {
+        std::array<double, RadarAxisCount> load{};
+        for (const auto& [muscle, progress] : stats.calculateMuscleProgress(period, bodyWeightKg))
+        {
+            load[static_cast<int>(radarAxisOf(groupOf(muscle)))] += progress.getTotalLoad();
+        }
+        return load;
+    };
+
+    const auto now = loadPerAxis(current);
+    const auto before = loadPerAxis(previous);
+    const double maxLoad = std::max(*std::max_element(now.begin(), now.end()),
+                                    *std::max_element(before.begin(), before.end()));
+
+    for (int axis = 0; axis < RadarAxisCount; ++axis)
+    {
+        radarCurrent[axis] = maxLoad > 0.0 ? static_cast<int>(100.0 * now[axis] / maxLoad + 0.5) : 0;
+        radarPrevious[axis] = maxLoad > 0.0 ? static_cast<int>(100.0 * before[axis] / maxLoad + 0.5) : 0;
+    }
+    emit radarChanged();
 }
 }
