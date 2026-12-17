@@ -43,12 +43,12 @@ void TstUser::sameHashAndSaltRestoreTheAccount()
 void TstUser::presetWithSameNameIsReplaced()
 {
     fq::User user("ties", "geheim", 80.0, 180.0);
-    user.savePreset(fq::WorkoutPreset("Push", {"Bench Press"}));
-    user.savePreset(fq::WorkoutPreset("Pull", {"Pull Up"}));
-    user.savePreset(fq::WorkoutPreset("Push", {"Bench Press", "Dips"}));
+    user.savePreset(fq::WorkoutPreset("Push", {{"Bench Press", 3}}));
+    user.savePreset(fq::WorkoutPreset("Pull", {{"Pull Up", 3}}));
+    user.savePreset(fq::WorkoutPreset("Push", {{"Bench Press", 3}, {"Dips", 4}}));
 
     QCOMPARE(user.getPresets().size(), std::size_t(2));
-    QCOMPARE(user.getPresets()[0].getExercises().size(), std::size_t(2));
+    QCOMPARE(user.getPresets()[0].getItems().size(), std::size_t(2));
 
     user.removePreset("Push");
     QCOMPARE(user.getPresets().size(), std::size_t(1));
@@ -56,4 +56,4 @@ void TstUser::presetWithSameNameIsReplaced()
 }
 
 QTEST_APPLESS_MAIN(TstUser)
-#include "tst_user.moc"
+#include "tst_user.moc"

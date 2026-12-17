@@ -7,6 +7,7 @@
 #include <QListWidget>
 #include <QVBoxLayout>
 #include <QPushButton>
+#include <QSignalBlocker>
 
 namespace fq
 {
@@ -64,6 +65,7 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
     descriptionLabel->setMinimumHeight(70);
 
     chooseButton = new QPushButton("Kies", this);
+    chooseButton->setToolTip("Vink meerdere oefeningen aan om ze in één keer toe te voegen.");
 
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(searchEdit);
@@ -81,12 +83,15 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
     connect(chooseButton, &QPushButton::clicked, this, &ExerciseSearchDialog::onChoose);
     connect(resultList, &QListWidget::itemDoubleClicked, this, &ExerciseSearchDialog::onChoose);
     connect(resultList, &QListWidget::currentTextChanged, this, &ExerciseSearchDialog::showDescription);
+    connect(resultList, &QListWidget::itemChanged, this, &ExerciseSearchDialog::onItemChanged);
 
     updateList();   // één keer vullen, zodat de lijst bij het openen niet leeg is
 }
 
 void ExerciseSearchDialog::updateList()
 {
+    // Tijdens het opnieuw vullen geen itemChanged: anders lijkt elk nieuw item een vinkje-wijziging.
+    const QSignalBlocker blocker(resultList);
     resultList->clear();
 
     QString text = searchEdit->text().trimmed();
@@ -110,7 +115,10 @@ void ExerciseSearchDialog::updateList()
 
         if (nameMatches && categoryMatches && typeMatches)
         {
-            resultList->addItem(name);
+            // Elke regel heeft een vinkje. Wat je eerder aanvinkte blijft aangevinkt na een nieuwe zoekterm.
+            auto* item = new QListWidgetItem(name, resultList);
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(chosen.contains(name) ? Qt::Checked : Qt::Unchecked);
         }
     }
 }
@@ -130,20 +138,37 @@ void ExerciseSearchDialog::showDescription(const QString& name)
     descriptionLabel->setText("Selecteer een oefening om de uitleg te zien.");
 }
 
-QString ExerciseSearchDialog::selectedExercise() const
+QStringList ExerciseSearchDialog::selectedExercises() const
 {
     return chosen;
 }
 
+void ExerciseSearchDialog::onItemChanged(QListWidgetItem* item)
+{
+    const QString name = item->text();
+    if (item->checkState() == Qt::Checked && !chosen.contains(name))
+    {
+        chosen.append(name);
+    }
+    else if (item->checkState() == Qt::Unchecked)
+    {
+        chosen.removeAll(name);
+    }
+    chooseButton->setText(chosen.isEmpty() ? QString("Kies") : QString("Kies (%1)").arg(chosen.size()));
+}
+
 void ExerciseSearchDialog::onChoose()
 {
-    QListWidgetItem* item = resultList->currentItem();
-    if (item == nullptr)
+    // Niets aangevinkt: dan telt de geselecteerde regel (zoals vroeger, ook bij dubbelklik).
+    if (chosen.isEmpty())
     {
-        return;   // er is niets geselecteerd, dus we doen niets
+        QListWidgetItem* item = resultList->currentItem();
+        if (item == nullptr)
+        {
+            return;   // er is niets geselecteerd, dus we doen niets
+        }
+        chosen.append(item->text());
     }
-
-    chosen = item->text();
     accept();   // sluit het venster met het resultaat "Accepted"
 }
 }

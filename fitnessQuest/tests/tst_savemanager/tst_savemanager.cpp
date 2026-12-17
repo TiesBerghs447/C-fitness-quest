@@ -151,7 +151,7 @@ void TstSaveManager::savedCardioComesBackAfterLoading()
     QCOMPARE(loadedRun->getInclinePercent(), 8.5);
 }
 
-// Een preset bewaart alleen namen, in vaste volgorde: na laden moet de volgorde gelijk zijn.
+// Een preset bewaart namen en het aantal sets, in vaste volgorde: na laden moet alles gelijk zijn.
 void TstSaveManager::savedPresetsComeBackAfterLoading()
 {
     QTemporaryDir dir;
@@ -159,8 +159,9 @@ void TstSaveManager::savedPresetsComeBackAfterLoading()
 
     std::vector<std::unique_ptr<fq::User>> original;
     original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
-    original[0]->savePreset(fq::WorkoutPreset("Push", {"Bench Press", "Overhead Press", "Treadmill Run"}));
-    original[0]->savePreset(fq::WorkoutPreset("Benen", {"Squat"}));
+    original[0]->savePreset(fq::WorkoutPreset("Push", std::vector<fq::WorkoutPreset::Item>{
+        {"Bench Press", 3}, {"Overhead Press", 4}, {"Treadmill Run", 1}}));
+    original[0]->savePreset(fq::WorkoutPreset("Benen", {{"Squat", 5}}));
     QVERIFY(fq::SaveManager::saveUsers(original, path));
 
     std::vector<std::unique_ptr<fq::User>> loaded;
@@ -169,8 +170,13 @@ void TstSaveManager::savedPresetsComeBackAfterLoading()
     const auto& presets = loaded[0]->getPresets();
     QCOMPARE(presets.size(), std::size_t(2));
     QCOMPARE(presets[0].getName(), std::string("Push"));
-    QCOMPARE(presets[0].getExercises(),
-             (std::vector<std::string>{"Bench Press", "Overhead Press", "Treadmill Run"}));
+    const auto& items = presets[0].getItems();
+    QCOMPARE(items.size(), std::size_t(3));
+    QCOMPARE(items[0].exercise, std::string("Bench Press"));
+    QCOMPARE(items[0].sets, 3);
+    QCOMPARE(items[1].exercise, std::string("Overhead Press"));
+    QCOMPARE(items[1].sets, 4);
+    QCOMPARE(items[2].exercise, std::string("Treadmill Run"));
     QCOMPARE(presets[1].getName(), std::string("Benen"));
 }
 

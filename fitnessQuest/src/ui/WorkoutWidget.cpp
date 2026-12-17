@@ -104,26 +104,26 @@ void WorkoutWidget::onLoadPresetClicked()
     {
         return;
     }
-    for (const std::string& name : presets[index].getExercises())
+    for (const WorkoutPreset::Item& item : presets[index].getItems())
     {
-        addBlock(QString::fromStdString(name));
+        addBlock(QString::fromStdString(item.exercise), item.sets);
     }
 }
 
-// De oefeningen die nu op het scherm staan, in dezelfde volgorde, worden een preset.
+// De oefeningen die nu op het scherm staan, in dezelfde volgorde en met hun aantal sets, worden een preset.
 void WorkoutWidget::onSavePresetClicked()
 {
-    std::vector<std::string> names;
+    std::vector<WorkoutPreset::Item> names;
     for (int i = 0; i < blocksLayout->count(); ++i)
     {
         QWidget* widget = blocksLayout->itemAt(i)->widget();
         if (auto* block = qobject_cast<ExerciseBlockWidget*>(widget))
         {
-            names.push_back(block->exerciseName().toStdString());
+            names.push_back({block->exerciseName().toStdString(), block->setCount()});
         }
         else if (auto* cardio = qobject_cast<CardioBlockWidget*>(widget))
         {
-            names.push_back(cardio->exerciseName().toStdString());
+            names.push_back({cardio->exerciseName().toStdString(), 1});
         }
     }
     if (names.empty())
@@ -167,10 +167,13 @@ void WorkoutWidget::onAddExerciseClicked()
         return;
     }
 
-    addBlock(dialog.selectedExercise());
+    for (const QString& name : dialog.selectedExercises())
+    {
+        addBlock(name);
+    }
 }
 
-void WorkoutWidget::addBlock(const QString& name)
+void WorkoutWidget::addBlock(const QString& name, int sets)
 {
     // Cardio krijgt een eigen blok met minuten en afstand, de rest een blok met sets.
     const ExerciseDefinition* chosen = findDefinition(name);
@@ -184,7 +187,7 @@ void WorkoutWidget::addBlock(const QString& name)
         return;
     }
 
-    auto* block = new ExerciseBlockWidget(name, this);
+    auto* block = new ExerciseBlockWidget(name, sets, this);
     blocks.push_back(block);
     blocksLayout->insertWidget(blocksLayout->count() - 1, block);
     connect(block, &ExerciseBlockWidget::changed, this, &WorkoutWidget::updateVolume);
@@ -302,9 +305,9 @@ void WorkoutWidget::onStartClicked()
         const int index = choices.indexOf(choice) - 1;   // -1 = lege workout
         if (index >= 0)
         {
-            for (const std::string& name : presets[index].getExercises())
+            for (const WorkoutPreset::Item& item : presets[index].getItems())
             {
-                addBlock(QString::fromStdString(name));
+                addBlock(QString::fromStdString(item.exercise), item.sets);
             }
         }
     }

@@ -4,12 +4,14 @@
 #include <QDialog>
 #include <vector>
 #include <QString>
+#include <QStringList>
 
 #include "ExerciseDefinition.h"
 
 class QLineEdit;
 class QComboBox;
 class QListWidget;
+class QListWidgetItem;
 class QPushButton;
 class QLabel;
 
@@ -25,12 +27,14 @@ class ExerciseSearchDialog : public QDialog
 public:
     explicit ExerciseSearchDialog(QWidget* parent = nullptr);
     // Vereiste 32: useful getters and setters for member variables
-    // De gekozen oefening is private. Het hoofdscherm leest hem alleen via deze getter.
-    QString selectedExercise() const;
+    // De gekozen oefeningen zijn private. Het hoofdscherm leest ze alleen via deze getter,
+    // in de volgorde waarin je ze aanvinkte.
+    QStringList selectedExercises() const;
 private slots:
     void updateList();
     void onChoose();
     void showDescription(const QString& name);
+    void onItemChanged(QListWidgetItem* item);   // vinkje gezet of weggehaald
 private:
     QLineEdit* searchEdit;
     QComboBox* typeCombo;       // kracht, fysio, stretchen of cardio
@@ -39,7 +43,7 @@ private:
     std::vector<ExerciseDefinition> definitions;
     QPushButton* chooseButton;
     QLabel* descriptionLabel;
-    QString chosen;
+    QStringList chosen;   // aangevinkt, blijft bewaard als je zoekt of filtert
 };
 }
 #endif // EXERCISESEARCHDIALOG_H

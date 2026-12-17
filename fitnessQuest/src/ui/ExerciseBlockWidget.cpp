@@ -1,5 +1,7 @@
 #include "ExerciseBlockWidget.h"
 
+#include <algorithm>
+
 #include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
@@ -11,7 +13,7 @@
 
 namespace fq
 {
-ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, QWidget* parent)
+ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, int startSets, QWidget* parent)
     : QWidget(parent), name(exerciseName)
 {
     auto* title = new QLabel(exerciseName, this);
@@ -39,7 +41,16 @@ ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, QWidget* p
     connect(addSetButton, &QPushButton::clicked, this, &ExerciseBlockWidget::addSetRow);
     connect(restTimer, &QTimer::timeout, this, &ExerciseBlockWidget::onRestTick);
 
-    addSetRow();   // een blok begint met één set
+    // Minstens één set, anders is er niets om in te vullen
+    for (int i = 0; i < std::max(1, startSets); ++i)
+    {
+        addSetRow();
+    }
+}
+
+int ExerciseBlockWidget::setCount() const
+{
+    return static_cast<int>(rows.size());
 }
 
 void ExerciseBlockWidget::addSetRow()

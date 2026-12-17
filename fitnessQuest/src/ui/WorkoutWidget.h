@@ -67,7 +67,7 @@ private:
     // Geeft nullptr als de naam niet in de lijst staat
     const ExerciseDefinition* findDefinition(const QString& name) const;
     void updateTimerLabel();
-    void addBlock(const QString& name);   // kracht- of cardioblok onderaan toevoegen
+    void addBlock(const QString& name, int sets = 1);   // kracht- of cardioblok onderaan toevoegen
 
     QLabel* timerLabel;
     QLabel* volumeLabel;

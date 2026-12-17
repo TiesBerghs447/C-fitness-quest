@@ -23,9 +23,12 @@ class ExerciseBlockWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit ExerciseBlockWidget(const QString& exerciseName, QWidget* parent = nullptr);
+    // Vereiste 30: default values in function definition
+    // Normaal begint een blok met 1 set; een preset geeft het aantal sets van toen mee.
+    explicit ExerciseBlockWidget(const QString& exerciseName, int startSets = 1, QWidget* parent = nullptr);
 
     QString exerciseName() const;
+    int setCount() const;                     // aantal setrijen, ook de niet-afgevinkte
     std::vector<Set> completedSets() const;   // alleen de afgevinkte sets
     double totalVolume() const;               // som van gewicht x herhalingen van de afgevinkte sets
 

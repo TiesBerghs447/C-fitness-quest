@@ -152,9 +152,12 @@ bool SaveManager::saveUsers(const std::vector<std::unique_ptr<User>>& users, con
         for (const WorkoutPreset& preset : user->getPresets())
         {
             QJsonArray names;
-            for (const std::string& name : preset.getExercises())
+            for (const WorkoutPreset::Item& item : preset.getItems())
             {
-                names.append(QString::fromStdString(name));
+                QJsonObject itemObject;
+                itemObject["name"] = QString::fromStdString(item.exercise);
+                itemObject["sets"] = item.sets;
+                names.append(itemObject);
             }
             QJsonObject presetObject;
             presetObject["name"] = QString::fromStdString(preset.getName());
@@ -224,12 +227,19 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
         for (const QJsonValue& presetValue : object["presets"].toArray())
         {
             const QJsonObject presetObject = presetValue.toObject();
-            std::vector<std::string> names;
-            for (const QJsonValue& name : presetObject["exercises"].toArray())
+            std::vector<WorkoutPreset::Item> items;
+            for (const QJsonValue& value : presetObject["exercises"].toArray())
             {
-                names.push_back(name.toString().toStdString());
+                // De eerste versie bewaarde alleen de naam (tekst): dan is het 1 set.
+                if (value.isString())
+                {
+                    items.push_back({value.toString().toStdString(), 1});
+                    continue;
+                }
+                const QJsonObject itemObject = value.toObject();
+                items.push_back({itemObject["name"].toString().toStdString(), itemObject["sets"].toInt(1)});
             }
-            user->savePreset(WorkoutPreset(presetObject["name"].toString().toStdString(), names));
+            user->savePreset(WorkoutPreset(presetObject["name"].toString().toStdString(), items));
         }
         users.push_back(std::move(user));
     }

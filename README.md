@@ -36,13 +36,13 @@ en achievements. Eindopdracht C++.
 | Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan) | klaar |
 | 156 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 14 cardio-oefeningen in `CardioDatabase`. Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
 | Cardio in de workout met een eigen blok (`CardioBlockWidget`): minuten, afstand, gemiddelde hartslag en bij loopbandoefeningen de helling (%). Met afstand en helling rekent de app de calorieën met de ACSM-formule (snelheid en helling), en per procent helling krijg je 10 % meer XP. Wordt opgeslagen als `CardioExercise` en getoond in de geschiedenis | klaar |
-| Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening (`ExerciseSearchDialog`) | klaar |
+| Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening. Met vinkjes kies je meerdere oefeningen in één keer; ze blijven aangevinkt als je verder zoekt of filtert (`ExerciseSearchDialog`) | klaar |
 | Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT, liggend 320 x 240) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, op de achievementspagina de bijna-gehaalde achievements met voortgang, en op de statistiekenpagina een radar met zes assen (rug, borst, core, schouders, armen, benen) voor de gekozen periode tegenover de periode ervoor. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
 | Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar |
 | Geschiedenis: alle workouts (nieuwste eerst) met per workout de oefeningen, elke set, volume, XP en kcal (`HistoryWidget`) | klaar |
 | Statistieken: totalen en belasting per spiergroep voor 7 dagen, 30 dagen of alles, met een balk en de datum van de laatste training. Rekent op een aparte thread (`StatisticsWidget`, `Statistics`) | klaar |
 | Krachttrend per oefening op de statistiekenpagina: geschatte 1RM nu, stijging per week en voorspelling over 4 weken, met lineaire regressie (kleinste kwadraten) via de externe library Eigen (`ProgressPredictor`) | klaar |
-| Presets: de oefeningen op het workoutscherm opslaan als sjabloon (bv. "Push") en later met "Preset laden" als lege blokken neerzetten, overschrijven of verwijderen. Bij "Start workout" op een leeg scherm kies je meteen een preset of een lege workout. Bewaard per gebruiker in `users.json` (`WorkoutPreset`) | klaar |
+| Presets: de oefeningen op het workoutscherm opslaan als sjabloon (bv. "Push") en later met "Preset laden" als blokken neerzetten (met evenveel lege sets als toen), overschrijven of verwijderen. Bij "Start workout" op een leeg scherm kies je meteen een preset of een lege workout. Bewaard per gebruiker in `users.json` (`WorkoutPreset`) | klaar |
 | Body map in de UI | gepland |
 | Aanbevelingen voor de volgende training | gepland |
 
@@ -106,7 +106,7 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 | `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, en dat een helling meer calorieën en XP geeft |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde |
+| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
 | `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
 
@@ -281,7 +281,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 27 Dynamisch polymorfisme | `Workout.cpp`, `Statistics.cpp`, `SaveManager.cpp` (`dynamic_cast` naar `StrengthExercise` of `CardioExercise`), `HistoryWidget.cpp`, `Achievements.cpp` (`dynamic_pointer_cast` om sets te tellen) |
 | 28 `this` | `Set.cpp`, `User.h` |
 | 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
-| 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h` |
+| 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h`, `ExerciseBlockWidget.h` (`startSets = 1`) |
 | 33 Inline | `Set.h`, `ExerciseCategory.h` (`typeOf`), `MuscleGroup.h` (`groupOf`) |
 | 34 Template | `Utils.h` (`clampValue`, gebruikt in `Set.cpp`) |
 | 35 Friend | `Set.h` (`operator==`), `ExerciseDatabase.h` (`friend class RecoveryDatabase` en `CardioDatabase` voor de hulpfunctie `make()`) |
