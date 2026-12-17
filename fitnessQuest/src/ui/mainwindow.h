@@ -25,6 +25,7 @@ class LoginWidget;
 class Workout;
 class WorkoutWidget;
 class DashboardWidget;
+class AchievementsWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -41,6 +42,9 @@ private slots:
     void onWorkoutSaved(std::shared_ptr<Workout> workout);
 
 private:
+    // Vertelt het PSoC-bord welk scherm het moet tonen (inloggen, welkom, workout of achievements)
+    void updateBoardScreen();
+
     Ui::MainWindow *ui;
     UserManager userManager;   // gewoon lid (geen parent), dus geen dubbele delete
     SerialConnection serial;   // verbinding met het PSoC-bord
@@ -49,6 +53,7 @@ private:
     QStackedWidget* pages;
     LoginWidget* loginWidget;
     DashboardWidget* dashboard;
+    AchievementsWidget* achievementsPage;
     QWidget* welcomePage;
     QPushButton* logoutButton;
     WorkoutWidget* workoutWidget;

@@ -35,6 +35,7 @@ private:
     QProgressBar* xpBar;
     QLabel* workoutsLabel;
     QLabel* streakLabel;
+    QLabel* achievementsLabel;
     QPushButton* startButton;
     QListWidget* recentList;
 };

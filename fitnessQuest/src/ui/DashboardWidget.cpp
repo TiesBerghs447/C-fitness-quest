@@ -1,4 +1,5 @@
 #include "DashboardWidget.h"
+#include "Achievements.h"
 #include "User.h"
 #include "Workout.h"
 
@@ -19,12 +20,14 @@ DashboardWidget::DashboardWidget(QWidget *parent)
     xpBar = new QProgressBar(this);
     workoutsLabel = new QLabel(this);
     streakLabel = new QLabel(this);
+    achievementsLabel = new QLabel(this);
     startButton = new QPushButton("Start workout", this);
     recentList = new QListWidget(this);
 
     auto* statsRow = new QHBoxLayout;
     statsRow->addWidget(workoutsLabel);
     statsRow->addWidget(streakLabel);
+    statsRow->addWidget(achievementsLabel);
 
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(welcomeLabel);
@@ -53,6 +56,12 @@ void DashboardWidget::showUser(const User& user)
 
     workoutsLabel->setText(QString("Workouts: %1").arg(user.getWorkoutCount()));
     streakLabel->setText(QString("Streak: %1 dagen").arg(user.getStreak()));
+
+    const size_t unlocked = Achievements::getUnlocked(user).size();
+    const size_t total = Achievements::getAll(user).size();
+    achievementsLabel->setText(QString("Achievements: %1 / %2")
+                                   .arg(static_cast<int>(unlocked))
+                                   .arg(static_cast<int>(total)));
 
     // De workouts staan van oud naar nieuw, dus we lopen achteruit voor de laatste drie.
     recentList->clear();

@@ -4,6 +4,8 @@
 #include "LoginWidget.h"
 #include "WorkoutWidget.h"
 #include "DashboardWidget.h"
+#include "AchievementsWidget.h"
+#include "Achievements.h"
 #include "Workout.h"
 
 #include <QDir>
@@ -14,6 +16,7 @@
 #include <exception>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace fq
 {
@@ -67,7 +70,7 @@ MainWindow::MainWindow(QWidget *parent)
     };
     QWidget* historyPage = makePlaceholder("Geschiedenis (komt nog)");
     QWidget* statsPage = makePlaceholder("Statistieken (komt nog)");
-    QWidget* achievementsPage = makePlaceholder("Achievements (komt nog)");
+    achievementsPage = new AchievementsWidget(pages);
 
     pages->addWidget(dashboard);
     pages->addWidget(workoutWidget);
@@ -120,6 +123,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(workoutWidget, &WorkoutWidget::restStarted, this,
             [this](int seconds) { serial.send(QString("REST %1").arg(seconds)); });
     connect(workoutWidget, &WorkoutWidget::restFinished, this, [this] { serial.send("REST_DONE"); });
+    // Het TFT-scherm volgt de app: andere pagina of een gestarte workout geeft een ander scherm.
+    connect(pages, &QStackedWidget::currentChanged, this, &MainWindow::updateBoardScreen);
+    connect(workoutWidget, &WorkoutWidget::workoutStarted, this, &MainWindow::updateBoardScreen);
+    updateBoardScreen();   // bij het starten staat het inlogscherm open
     connect(workoutWidget, &WorkoutWidget::statsChanged, this, [this](const QString& duration, double volumeKg) {
         serial.send(QString("STATS %1 %2").arg(duration).arg(volumeKg, 0, 'f', 0));
     });
@@ -140,14 +147,17 @@ void MainWindow::showWelcome(const QString&)
     if (user != nullptr)
     {
         dashboard->showUser(*user);
+        achievementsPage->showUser(*user);
     }
     pages->setCurrentIndex(0);
     stack->setCurrentWidget(welcomePage);
+    updateBoardScreen();
 }
 
 void MainWindow::showLogin()
 {
     stack->setCurrentWidget(loginWidget);
+    updateBoardScreen();
 }
 
 void MainWindow::saveUsers()
@@ -170,19 +180,75 @@ void MainWindow::onWorkoutSaved(std::shared_ptr<Workout> workout)
     }
 
     int xp = workout->getTotalXP(user->getWeight());
-    user->addWorkout(workout);
+    // We onthouden wat de gebruiker vóór deze workout had, zodat we nieuwe achievements en
+    // een level-up kunnen melden (en naar het PSoC-bord sturen).
+    const std::vector<std::string> oldAchievements = Achievements::getUnlocked(*user);
     int oldLevel = user->getLevel();
+
+    user->addWorkout(workout);
     user->addXP(xp);
     dashboard->showUser(*user);
+    achievementsPage->showUser(*user);
+
+    QString newAchievements;
+    for (const std::string& name : Achievements::getUnlocked(*user))
+    {
+        if (std::find(oldAchievements.begin(), oldAchievements.end(), name) == oldAchievements.end())
+        {
+            newAchievements += "\n- " + QString::fromStdString(name);
+        }
+    }
+
     if (user->getLevel() > oldLevel)
     {
         serial.send("LEVELUP");
     }
+    else if (!newAchievements.isEmpty())
+    {
+        serial.send("ACHIEVEMENT");
+    }
     saveUsers();
+
+    updateBoardScreen();   // workout is klaar: terug naar welkom of achievements
 
     QMessageBox::information(this, "Workout opgeslagen",
                              QString("Je hebt %1 XP verdiend. Je zit nu op level %2.")
                                  .arg(xp)
-                                 .arg(user->getLevel()));
+                                 .arg(user->getLevel())
+                                 + (newAchievements.isEmpty() ? QString() : "\n\nNieuwe achievements:" + newAchievements));
+}
+
+void MainWindow::updateBoardScreen()
+{
+    User* user = userManager.getCurrentUser();
+    if (user == nullptr || stack->currentWidget() == loginWidget)
+    {
+        serial.send("SCREEN LOGIN");
+        return;
+    }
+
+    if (pages->currentWidget() == achievementsPage)
+    {
+        // Eerst de lijst sturen, daarna het scherm wisselen, zodat het bord alles in één keer tekent.
+        serial.send("ACHCLEAR");
+        for (const AchievementStatus& status : Achievements::getAlmostDone(*user))
+        {
+            serial.send(QString("ACHITEM %1 %2 %3")
+                            .arg(status.current)
+                            .arg(status.target)
+                            .arg(QString::fromStdString(status.name)));
+        }
+        serial.send("SCREEN ACHIEVEMENTS");
+    }
+    else if (workoutWidget->isRunning())
+    {
+        serial.send("SCREEN WORKOUT");
+    }
+    else
+    {
+        serial.send(QString("WELCOME %1 %2")
+                        .arg(user->getLevel())
+                        .arg(QString::fromStdString(user->getUsername())));
+    }
 }
 }

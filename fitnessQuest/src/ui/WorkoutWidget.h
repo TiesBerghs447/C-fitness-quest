@@ -29,11 +29,14 @@ class WorkoutWidget : public QWidget
 public:
     explicit WorkoutWidget(QWidget* parent = nullptr);
 
+    bool isRunning() const;   // true zolang de workouttimer loopt
+
 signals:
     // Het scherm weet niets van gebruikers: het meldt alleen dat er een workout klaar is.
     void workoutSaved(std::shared_ptr<Workout> workout);
 
     // Rustsignalen van de blokken, doorgegeven aan het hoofdvenster
+    void workoutStarted();
     void restStarted(int seconds);
     void restFinished();
 

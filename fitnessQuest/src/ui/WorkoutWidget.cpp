@@ -125,6 +125,7 @@ void WorkoutWidget::onSaveClicked()
         return;   // lege workout opslaan heeft geen zin
     }
 
+    timer->stop();   // vóór het signaal, zodat het hoofdvenster ziet dat de workout klaar is
     emit workoutSaved(workout);
 
     // Daarna beginnen we met een lege pagina voor de volgende training.
@@ -142,12 +143,18 @@ void WorkoutWidget::onSaveClicked()
     startButton->setEnabled(true);
 }
 
+bool WorkoutWidget::isRunning() const
+{
+    return timer->isActive();
+}
+
 void WorkoutWidget::onStartClicked()
 {
     elapsedSeconds = 0;
     updateTimerLabel();
     timer->start(1000);   // 1000 ms = elke seconde een tik
     startButton->setEnabled(false);
+    emit workoutStarted();
 }
 
 void WorkoutWidget::onTimerTick()

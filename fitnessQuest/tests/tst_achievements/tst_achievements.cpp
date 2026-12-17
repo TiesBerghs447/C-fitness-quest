@@ -13,6 +13,7 @@ private slots:
     void sevenDayStreakUnlocksStreakAchievement();
     void levelFiveUnlocksLevelAchievement();
     void sixDayStreakIsNotEnough();
+    void getAllListsEveryAchievementWithStatus();
 };
 
 static bool contains(const std::vector<std::string>& list, const std::string& name)
@@ -45,6 +46,20 @@ void TstAchievements::sixDayStreakIsNotEnough()
     fq::User user("ties", "geheim", 80.0, 180.0);
     user.setStreak(6);
     QVERIFY(!contains(fq::Achievements::getUnlocked(user), "7 day streak"));
+}
+
+void TstAchievements::getAllListsEveryAchievementWithStatus()
+{
+    fq::User user("ties", "geheim", 80.0, 180.0);
+    user.setLevel(5);
+    const auto all = fq::Achievements::getAll(user);
+
+    // getAll geeft ook de nog niet gehaalde achievements, en de status klopt met getUnlocked
+    QVERIFY(all.size() > fq::Achievements::getUnlocked(user).size());
+    for (const fq::AchievementStatus& status : all)
+    {
+        QCOMPARE(status.unlocked, contains(fq::Achievements::getUnlocked(user), status.name));
+    }
 }
 
 QTEST_APPLESS_MAIN(TstAchievements)

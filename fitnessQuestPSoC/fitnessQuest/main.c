@@ -1,10 +1,14 @@
 // Fitness Quest firmware voor PSoC 6 (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT).
 // De PC-app stuurt via UART (115200 baud) één tekstregel per commando:
-//   REST n          rusttimer van n seconden starten (LED knippert langzaam, scherm telt af)
-//   REST_DONE       rust is klaar (LED knippert 5x snel)
-//   LEVELUP         LED brandt 1,5 s en het scherm toont "LEVEL UP!"
-//   ACHIEVEMENT     twee korte pulsen en "ACHIEVEMENT!" op het scherm
-//   STATS d v       duur (hh:mm:ss) en totaal volume in kg, bijvoorbeeld "STATS 00:23:41 4200"
+//   SCREEN LOGIN           scherm "Inloggen" met een draaiend laadsymbool
+//   WELCOME lvl naam       welkomstscherm, bijvoorbeeld "WELCOME 3 Ties"
+//   SCREEN WORKOUT         workoutscherm met duur, volume en rusttimer
+//   ACHCLEAR               lijst met bijna-gehaalde achievements leegmaken
+//   ACHITEM nu doel naam   één achievement toevoegen, bijvoorbeeld "ACHITEM 8 10 10 workouts"
+//   SCREEN ACHIEVEMENTS    de bijna-gehaalde achievements tonen
+//   REST n / REST_DONE     rusttimer starten / klaar (LED en workoutscherm)
+//   LEVELUP / ACHIEVEMENT  LED-patroon en een melding onderaan het scherm
+//   STATS duur volume      bijvoorbeeld "STATS 00:23:41 4200"
 
 #include "cyhal.h"
 #include "cybsp.h"
@@ -18,52 +22,54 @@
 #include <string.h>
 
 typedef enum { LED_IDLE, LED_REST, LED_DONE, LED_LEVELUP, LED_ACHIEVEMENT } led_mode_t;
+typedef enum { SCREEN_LOGIN, SCREEN_WELCOME, SCREEN_WORKOUT, SCREEN_ACHIEVEMENTS } screen_t;
+
+#define MAX_ITEMS 3
+
+typedef struct
+{
+    char name[24];
+    int current;
+    int target;
+} ach_item_t;
+
+// ---------- toestand ----------
 
 static led_mode_t mode = LED_IDLE;
 static uint32_t t = 0;            // ms sinds het LED-patroon startte
 static uint32_t restMs = 0;       // lengte van de huidige rust
 static bool restFinished = false; // true na de rust, tot de volgende rust begint
 
+static screen_t screen = SCREEN_LOGIN;
+static bool screenDirty = true;   // hele scherm opnieuw opbouwen
+
+static char userName[24] = "";
+static int userLevel = 1;
+
 static char duration[16] = "00:00:00";
 static long volumeKg = 0;
+
+static ach_item_t items[MAX_ITEMS];
+static int itemCount = 0;
+
 static char message[24] = "";
 static uint32_t messageMs = 0;    // hoe lang de melding nog blijft staan
-
-static bool statsDirty = true;    // scherm moet duur en volume opnieuw tekenen
 static bool messageDirty = true;
-static int shownRest = -2;        // laatst getekende rustwaarde (-2 = nog niets getekend)
 
-// ---------- scherm (240 x 320) ----------
+// Wat er nu op het workoutscherm staat, zodat we alleen wijzigingen tekenen
+static char shownDuration[16] = "";
+static long shownVolume = -1;
+static int shownRest = -2;
+static int shownBarWidth = -1;
 
-static void drawStatic(void)
-{
-    GUI_SetBkColor(GUI_BLACK);
-    GUI_Clear();
-    GUI_SetTextMode(GUI_TM_TRANS);
+// Laadsymbool
+static int spinnerStep = 0;
+static uint32_t spinnerMs = 0;
 
-    // Kopbalk
-    GUI_SetColor(GUI_DARKCYAN);
-    GUI_FillRect(0, 0, 239, 39);
-    GUI_SetColor(GUI_WHITE);
-    GUI_SetFont(&GUI_Font24B_ASCII);
-    GUI_DispStringHCenterAt("FITNESS QUEST", 120, 8);
+// ---------- tekenhulpjes (scherm 240 x 320) ----------
 
-    // Vaste labels
-    GUI_SetColor(GUI_GRAY);
-    GUI_SetFont(&GUI_Font16_ASCII);
-    GUI_DispStringAt("DUUR", 12, 52);
-    GUI_DispStringAt("VOLUME", 12, 118);
-    GUI_DispStringAt("RUST", 12, 184);
-
-    // Scheidingslijnen
-    GUI_SetColor(GUI_DARKGRAY);
-    GUI_DrawHLine(110, 12, 227);
-    GUI_DrawHLine(176, 12, 227);
-    GUI_DrawHLine(266, 12, 227);
-}
-
-// Tekst tekenen met achtergrondkleur (GUI_TM_NORMAL): de oude tekens worden in één keer
-// overschreven, zonder het veld eerst leeg te maken. Daardoor flikkert het scherm niet.
+// Tekst met achtergrondkleur (GUI_TM_NORMAL): de oude tekens worden in één keer overschreven,
+// zonder het veld eerst leeg te maken. Daardoor flikkert het scherm niet.
 static void drawText(const char *text, int x, int y, GUI_COLOR color, const GUI_FONT *font)
 {
     GUI_SetTextMode(GUI_TM_NORMAL);
@@ -74,11 +80,104 @@ static void drawText(const char *text, int x, int y, GUI_COLOR color, const GUI_
     GUI_DispCEOL();   // rest van de regel wissen als de nieuwe tekst korter is
 }
 
-static char shownDuration[16] = "";
-static long shownVolume = -1;
+static void drawCentered(const char *text, int y, GUI_COLOR color, const GUI_FONT *font)
+{
+    GUI_SetTextMode(GUI_TM_TRANS);
+    GUI_SetColor(color);
+    GUI_SetFont(font);
+    GUI_DispStringHCenterAt(text, 120, y);
+}
 
-// Alleen het veld dat echt veranderd is opnieuw tekenen
-static void drawStats(void)
+static void drawHeader(const char *title)
+{
+    GUI_SetBkColor(GUI_BLACK);
+    GUI_Clear();
+    GUI_SetColor(GUI_DARKCYAN);
+    GUI_FillRect(0, 0, 239, 39);
+    drawCentered(title, 8, GUI_WHITE, &GUI_Font24B_ASCII);
+}
+
+// ---------- scherm: inloggen ----------
+
+// 8 stippen in een cirkel (straal 30) rond (120, 190); één stip is fel en schuift rond.
+static const int spinnerX[8] = {  0,  21, 30,  21,   0, -21, -30, -21 };
+static const int spinnerY[8] = {-30, -21,  0,  21,  30,  21,   0, -21 };
+
+static void drawSpinnerDot(int index, GUI_COLOR color)
+{
+    GUI_SetColor(color);
+    GUI_FillCircle(120 + spinnerX[index], 190 + spinnerY[index], 6);
+}
+
+static void drawLoginScreen(void)
+{
+    drawHeader("FITNESS QUEST");
+    drawCentered("Inloggen", 100, GUI_WHITE, &GUI_Font32B_ASCII);
+    drawCentered("Log in in de app op je pc", 250, GUI_GRAY, &GUI_Font16_ASCII);
+    for (int i = 0; i < 8; i++) drawSpinnerDot(i, GUI_DARKGRAY);
+    spinnerStep = 0;
+    spinnerMs = 0;
+}
+
+// Elke 100 ms: de vorige stip half oplichten, de nieuwe fel. Alleen twee stippen tekenen.
+static void updateSpinner(void)
+{
+    if (++spinnerMs < 100) return;
+    spinnerMs = 0;
+
+    int previous = (spinnerStep + 7) % 8;
+    drawSpinnerDot(previous, GUI_DARKGRAY);
+    drawSpinnerDot(spinnerStep, GUI_GRAY);
+    spinnerStep = (spinnerStep + 1) % 8;
+    drawSpinnerDot(spinnerStep, GUI_DARKCYAN);
+}
+
+// ---------- scherm: welkom ----------
+
+static void drawWelcomeScreen(void)
+{
+    char buf[24];
+
+    drawHeader("FITNESS QUEST");
+    drawCentered("Welkom,", 80, GUI_GRAY, &GUI_Font24B_ASCII);
+    drawCentered(userName, 115, GUI_WHITE, &GUI_Font32B_ASCII);
+
+    snprintf(buf, sizeof(buf), "Level %d", userLevel);
+    GUI_SetColor(GUI_DARKCYAN);
+    GUI_FillRoundedRect(70, 170, 169, 200, 8);
+    drawCentered(buf, 176, GUI_WHITE, &GUI_Font16_ASCII);
+
+    drawCentered("Start een workout", 225, GUI_GRAY, &GUI_Font16_ASCII);
+    drawCentered("in de app", 245, GUI_GRAY, &GUI_Font16_ASCII);
+}
+
+// ---------- scherm: workout ----------
+
+static void drawWorkoutScreen(void)
+{
+    drawHeader("WORKOUT");
+
+    GUI_SetTextMode(GUI_TM_TRANS);
+    GUI_SetColor(GUI_GRAY);
+    GUI_SetFont(&GUI_Font16_ASCII);
+    GUI_DispStringAt("DUUR", 12, 52);
+    GUI_DispStringAt("VOLUME", 12, 118);
+    GUI_DispStringAt("RUST", 12, 184);
+
+    GUI_SetColor(GUI_DARKGRAY);
+    GUI_DrawHLine(110, 12, 227);
+    GUI_DrawHLine(176, 12, 227);
+    GUI_DrawHLine(266, 12, 227);
+    GUI_DrawRect(12, 244, 227, 256);
+
+    // Alles opnieuw laten tekenen
+    shownDuration[0] = '\0';
+    shownVolume = -1;
+    shownRest = -2;
+    shownBarWidth = -1;
+}
+
+static void updateStats(void)
 {
     char buf[24];
 
@@ -87,7 +186,6 @@ static void drawStats(void)
         drawText(duration, 12, 70, GUI_WHITE, &GUI_Font32B_ASCII);
         strcpy(shownDuration, duration);
     }
-
     if (volumeKg != shownVolume)
     {
         snprintf(buf, sizeof(buf), "%ld kg", volumeKg);
@@ -96,67 +194,94 @@ static void drawStats(void)
     }
 }
 
-// left: seconden rust over, 0 = klaar, -1 = geen rust bezig
-static void drawRest(int left)
+// Seconden rust over: 0 = klaar, -1 = geen rust
+static int restLeft(void)
+{
+    if (mode == LED_REST) return (int)((restMs - t + 999) / 1000);
+    if (restFinished) return 0;
+    return -1;
+}
+
+static void updateRest(void)
+{
+    char buf[16];
+    int left = restLeft();
+
+    if (left != shownRest)
+    {
+        if (left < 0)       drawText("--:--", 12, 202, GUI_GRAY, &GUI_Font32B_ASCII);
+        else if (left == 0) drawText("KLAAR!", 12, 202, GUI_GREEN, &GUI_Font32B_ASCII);
+        else
+        {
+            snprintf(buf, sizeof(buf), "%02d:%02d", left / 60, left % 60);
+            drawText(buf, 12, 202, GUI_YELLOW, &GUI_Font32B_ASCII);
+        }
+        shownRest = left;
+    }
+
+    // Balk binnenin 212 px: alleen het gele en het lege stuk tekenen, zodat hij vloeiend leegloopt.
+    int w = 0;
+    if (mode == LED_REST && restMs > 0 && t < restMs) w = (int)((212UL * (restMs - t)) / restMs);
+    if (w != shownBarWidth)
+    {
+        if (w > 0)   { GUI_SetColor(GUI_YELLOW); GUI_FillRect(14, 246, 14 + w - 1, 254); }
+        if (w < 212) { GUI_SetColor(GUI_BLACK);  GUI_FillRect(14 + w, 246, 225, 254); }
+        shownBarWidth = w;
+    }
+}
+
+// ---------- scherm: achievements ----------
+
+static void drawAchievementsScreen(void)
 {
     char buf[16];
 
-    if (left < 0)
-    {
-        drawText("--:--", 12, 202, GUI_GRAY, &GUI_Font32B_ASCII);
-    }
-    else if (left == 0)
-    {
-        drawText("KLAAR!", 12, 202, GUI_GREEN, &GUI_Font32B_ASCII);
-    }
-    else
-    {
-        snprintf(buf, sizeof(buf), "%02d:%02d", left / 60, left % 60);
-        drawText(buf, 12, 202, GUI_YELLOW, &GUI_Font32B_ASCII);
-    }
-}
+    drawHeader("ACHIEVEMENTS");
+    drawCentered("Bijna gehaald", 50, GUI_GRAY, &GUI_Font16_ASCII);
 
-// Voortgangsbalk binnenin 212 px breed. Alleen het gele en het zwarte deel worden getekend,
-// nooit het hele vak gewist, zodat de balk vloeiend leegloopt.
-static int shownBarWidth = -1;
-
-static void drawRestBar(void)
-{
-    int w = 0;
-    if (mode == LED_REST && restMs > 0 && t < restMs)
+    if (itemCount == 0)
     {
-        w = (int)((212UL * (restMs - t)) / restMs);
+        drawCentered("Alles gehaald!", 150, GUI_GREEN, &GUI_Font24B_ASCII);
+        return;
     }
-    if (w == shownBarWidth) return;
 
-    if (shownBarWidth < 0)
+    for (int i = 0; i < itemCount; i++)
     {
+        int y = 80 + i * 62;
+        const ach_item_t *item = &items[i];
+
+        GUI_SetTextMode(GUI_TM_TRANS);
+        GUI_SetFont(&GUI_Font16_ASCII);
+        GUI_SetColor(GUI_WHITE);
+        GUI_DispStringAt(item->name, 12, y);
+
+        snprintf(buf, sizeof(buf), "%d / %d", item->current, item->target);
+        GUI_SetColor(GUI_GRAY);
+        GUI_DispStringAt(buf, 170, y);
+
+        // Voortgangsbalk 216 px breed
+        int w = 0;
+        if (item->target > 0) w = (216 * item->current) / item->target;
+        if (w > 216) w = 216;
         GUI_SetColor(GUI_DARKGRAY);
-        GUI_DrawRect(12, 244, 227, 256);
+        GUI_DrawRect(12, y + 22, 227, y + 36);
+        if (w > 0)
+        {
+            GUI_SetColor(GUI_ORANGE);
+            GUI_FillRect(13, y + 23, 13 + w - 1, y + 35);
+        }
     }
-    if (w > 0)
-    {
-        GUI_SetColor(GUI_YELLOW);
-        GUI_FillRect(14, 246, 14 + w - 1, 254);
-    }
-    if (w < 212)
-    {
-        GUI_SetColor(GUI_BLACK);
-        GUI_FillRect(14 + w, 246, 225, 254);
-    }
-    shownBarWidth = w;
 }
+
+// ---------- melding onderaan (op elk scherm) ----------
 
 static void drawMessage(void)
 {
-    GUI_SetTextMode(GUI_TM_NORMAL);
     GUI_SetBkColor(GUI_BLACK);
     GUI_ClearRect(0, 272, 239, 319);
     if (message[0] != '\0')
     {
-        GUI_SetColor(GUI_ORANGE);
-        GUI_SetFont(&GUI_Font24B_ASCII);
-        GUI_DispStringHCenterAt(message, 120, 284);
+        drawCentered(message, 284, GUI_ORANGE, &GUI_Font24B_ASCII);
     }
 }
 
@@ -166,6 +291,12 @@ static void showMessage(const char *text)
     message[sizeof(message) - 1] = '\0';
     messageMs = 3000;
     messageDirty = true;
+}
+
+static void switchScreen(screen_t next)
+{
+    screen = next;
+    screenDirty = true;
 }
 
 // ---------- commando's ----------
@@ -181,11 +312,37 @@ static void handle(const char *line)
         {
             strcpy(duration, d);
             volumeKg = v;
-            statsDirty = true;
         }
-        return;   // STATS verandert het LED-patroon niet
+        return;
+    }
+    if (strcmp(line, "SCREEN LOGIN") == 0)        { switchScreen(SCREEN_LOGIN); return; }
+    if (strcmp(line, "SCREEN WORKOUT") == 0)      { switchScreen(SCREEN_WORKOUT); return; }
+    if (strcmp(line, "SCREEN ACHIEVEMENTS") == 0) { switchScreen(SCREEN_ACHIEVEMENTS); return; }
+    if (strncmp(line, "WELCOME ", 8) == 0)
+    {
+        int level;
+        char name[24];
+        if (sscanf(line + 8, "%d %23[^\n]", &level, name) == 2)
+        {
+            userLevel = level;
+            strcpy(userName, name);
+            switchScreen(SCREEN_WELCOME);
+        }
+        return;
+    }
+    if (strcmp(line, "ACHCLEAR") == 0) { itemCount = 0; return; }
+    if (strncmp(line, "ACHITEM ", 8) == 0)
+    {
+        ach_item_t item;
+        if (itemCount < MAX_ITEMS &&
+            sscanf(line + 8, "%d %d %23[^\n]", &item.current, &item.target, item.name) == 3)
+        {
+            items[itemCount++] = item;
+        }
+        return;
     }
 
+    // LED-commando's
     if (strncmp(line, "REST ", 5) == 0)          { restMs = (uint32_t)atoi(line + 5) * 1000; restFinished = false; mode = LED_REST; }
     else if (strcmp(line, "REST_DONE") == 0)     { restFinished = true; mode = LED_DONE; }
     else if (strcmp(line, "LEVELUP") == 0)       { mode = LED_LEVELUP; showMessage("LEVEL UP!"); }
@@ -215,14 +372,6 @@ static bool ledOn(void)
     }
 }
 
-// Seconden rust over voor het scherm: 0 = klaar, -1 = geen rust
-static int restLeft(void)
-{
-    if (mode == LED_REST) return (int)((restMs - t + 999) / 1000);
-    if (restFinished) return 0;
-    return -1;
-}
-
 int main(void)
 {
     cy_rslt_t result = cybsp_init();
@@ -238,9 +387,8 @@ int main(void)
     result = cy8ckit_028_tft_init(NULL, NULL, NULL, NULL);
     CY_ASSERT(result == CY_RSLT_SUCCESS);
     GUI_Init();
-    drawStatic();
 
-    char line[32];
+    char line[64];
     uint32_t len = 0;
 
     for (;;) {
@@ -253,13 +401,23 @@ int main(void)
 
         cyhal_gpio_write(CYBSP_USER_LED, ledOn() ? CYBSP_LED_STATE_ON : CYBSP_LED_STATE_OFF);
 
-        // Alleen tekenen wat veranderd is, anders flikkert het scherm
-        int left = restLeft();
-        if (left != shownRest) { drawRest(left); shownRest = left; }
-        drawRestBar();
-        if (statsDirty)        { drawStats(); statsDirty = false; }
-        if (messageDirty)      { drawMessage(); messageDirty = false; }
+        // Bij een ander scherm alles opnieuw opbouwen, daarna alleen wijzigingen tekenen
+        if (screenDirty)
+        {
+            switch (screen) {
+            case SCREEN_LOGIN:        drawLoginScreen(); break;
+            case SCREEN_WELCOME:      drawWelcomeScreen(); break;
+            case SCREEN_WORKOUT:      drawWorkoutScreen(); break;
+            case SCREEN_ACHIEVEMENTS: drawAchievementsScreen(); break;
+            }
+            screenDirty = false;
+            messageDirty = true;
+        }
 
+        if (screen == SCREEN_LOGIN)   updateSpinner();
+        if (screen == SCREEN_WORKOUT) { updateStats(); updateRest(); }
+
+        if (messageDirty) { drawMessage(); messageDirty = false; }
         if (messageMs > 0 && --messageMs == 0) { message[0] = '\0'; messageDirty = true; }
 
         cyhal_system_delay_ms(1);
