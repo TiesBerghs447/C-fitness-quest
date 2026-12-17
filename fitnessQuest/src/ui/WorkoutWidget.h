@@ -37,6 +37,9 @@ signals:
     void restStarted(int seconds);
     void restFinished();
 
+    // Duur (hh:mm:ss) en totaal volume, elke seconde en bij elke wijziging (voor het PSoC-scherm)
+    void statsChanged(const QString& duration, double volumeKg);
+
 private slots:
     void onAddExerciseClicked();
     void onSaveClicked();

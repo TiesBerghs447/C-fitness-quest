@@ -120,6 +120,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(workoutWidget, &WorkoutWidget::restStarted, this,
             [this](int seconds) { serial.send(QString("REST %1").arg(seconds)); });
     connect(workoutWidget, &WorkoutWidget::restFinished, this, [this] { serial.send("REST_DONE"); });
+    connect(workoutWidget, &WorkoutWidget::statsChanged, this, [this](const QString& duration, double volumeKg) {
+        serial.send(QString("STATS %1 %2").arg(duration).arg(volumeKg, 0, 'f', 0));
+    });
 }
 
 // Vereiste 24: at least 2 destructors

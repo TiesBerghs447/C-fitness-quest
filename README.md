@@ -35,7 +35,7 @@ en achievements. Eindopdracht C++.
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
 | Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan) | klaar |
 | Oefeningen zoeken op naam en spiergroep (`ExerciseSearchDialog`) | klaar |
-| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) krijgt commando's via UART (`SerialConnection`) en toont ze met de LED (`fitnessQuestPSoC/`) | klaar: rusttimer per set en level-up sturen een commando, de LED knippert |
+| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT) krijgt commando's via UART (`SerialConnection`). Het scherm toont duur, totaal volume en de rusttimer met balk, de LED knippert tijdens de rust en bij een level-up (`fitnessQuestPSoC/`) | klaar |
 | Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar, pagina's Geschiedenis, Statistieken en Achievements nog leeg |
 | Statistieken en body map in de UI | in aanbouw |
 | Aanbevelingen voor de volgende training | gepland |
@@ -50,7 +50,8 @@ Het project is te bouwen op een schone pc met alleen Qt.
   Qt Online Installer. Kies bij het installeren: *Qt 6.11.3 → llvm-mingw 64-bit* en onder *Additional Libraries*
   *Qt Serial Port*, en onder *Developer and Designer Tools* de *llvm-mingw*-compiler en *Qt Creator*.
   De app gebruikt `QT += serialport`. Zonder bord aangesloten werkt de app gewoon.
-- **ModusToolbox** (alleen om de firmware in `fitnessQuestPSoC/` op het PSoC-bord te zetten).
+- **ModusToolbox** (alleen om de firmware in `fitnessQuestPSoC/` op het PSoC-bord te zetten). Open het project, kies
+  *Library Manager → Update* (of `make getlibs`) zodat `emwin`, `CY8CKIT-028-TFT` en `retarget-io` worden opgehaald, en programmeer het bord.
 - **Git** om het project te downloaden.
 - Een compiler met C++17-ondersteuning (zit bij de MinGW-kit).
 
@@ -116,7 +117,7 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     │   └── ui/               MainWindow, LoginWidget, DashboardWidget, WorkoutWidget, ExerciseBlockWidget, ExerciseSearchDialog
     └── tests/                één Qt Test-project per onderdeel
 
-fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C): leest UART-regels en stuurt de LED aan
+fitnessQuestPSoC/             firmware voor het PSoC 6-bord (ModusToolbox, C, emWin): leest UART-regels, tekent het TFT-scherm en stuurt de LED aan
 ```
 
 Alles zit in de namespace `fq`.
@@ -289,7 +290,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`) |
 | 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
-| 59 Hardware | `mainwindow.cpp` (stuurt `REST n`, `REST_DONE` en `LEVELUP`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord), `fitnessQuestPSoC/fitnessQuest/main.c` (leest `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT` en laat de LED knipperen) |
+| 59 Hardware | `mainwindow.cpp` (stuurt `REST n`, `REST_DONE`, `LEVELUP` en elke seconde `STATS`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord), `fitnessQuestPSoC/fitnessQuest/main.c` (leest `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT` en `STATS duur volume`, tekent ze op het TFT-scherm en laat de LED knipperen) |
 | 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en spiergroep), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts) |
 | 53 Unit tests | `tests/` |
 
@@ -304,5 +305,5 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 - Grafische interface: statistieken en body map (inloggen, uitloggen en workout invoeren zijn klaar).
 - Cardio-oefeningen in `ExerciseDatabase` (er zijn nu 29 krachtoefeningen).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Hardware (59): ook achievements doorsturen, en duur, volume en rusttimer tonen op een scherm van het PSoC-bord (afhankelijk van het scherm).
+- Hardware (59): ook `ACHIEVEMENT` doorsturen als er een achievement vrijkomt.
 - Bug ticket (54, 55), externe library (58) en OpenGL (57), zie vereistenlijst.

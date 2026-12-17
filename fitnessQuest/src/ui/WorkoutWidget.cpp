@@ -154,6 +154,7 @@ void WorkoutWidget::onTimerTick()
 {
     ++elapsedSeconds;
     updateTimerLabel();
+    updateVolume();   // stuurt ook de nieuwe duur door via statsChanged
 }
 
 void WorkoutWidget::updateTimerLabel()
@@ -169,5 +170,6 @@ void WorkoutWidget::updateVolume()
         volume += block->totalVolume();
     }
     volumeLabel->setText(QString("Volume: %1 kg").arg(volume, 0, 'f', 0));
+    emit statsChanged(timerLabel->text(), volume);
 }
 }
