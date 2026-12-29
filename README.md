@@ -304,6 +304,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en categorie, met uitleg per oefening), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts), `AchievementsWidget.cpp` (alle achievements met status), `HistoryWidget.cpp` (workoutgeschiedenis met details), `StatisticsWidget.cpp` (belasting per spiergroep per periode) |
 | 53 Unit tests | `tests/` |
 | 54 Bug ticket opgelost | issue #1 (streak bleef 0), opgelost op branch `issue-1-streak` in `User.cpp` (`addWorkout`) en `SaveManager.cpp`, commit met `Fixes #1` |
+| 55 Bug ticket gemeld bij een ander project | [QuintenG99/MidicontrollerSimulator#3](https://github.com/QuintenG99/MidicontrollerSimulator/issues/3): het project bouwt niet op Linux en macOS, omdat `#include "sim_buttonstate.h"` en `#include "command.h"` andere hoofdletters gebruiken dan de bestanden `Sim_ButtonState.h` en `Command.h` |
 | 58 Externe library | `ProgressPredictor.cpp` (Eigen: QR-ontbinding voor de kleinste-kwadratenlijn door je 1RM per dag), `third_party/eigen/` |
 
 ## Git-werkwijze
@@ -316,4 +317,4 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 - Grafische interface: body map (inloggen, workout invoeren, geschiedenis en statistieken zijn klaar).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Bug ticket melden bij een ander project (55) en OpenGL (57), zie vereistenlijst.
+- OpenGL (57), zie vereistenlijst.
