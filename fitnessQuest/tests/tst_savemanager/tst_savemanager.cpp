@@ -31,6 +31,8 @@ void TstSaveManager::savedUsersComeBackAfterLoading()
     original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
     original[0]->setLevel(3);
     original[0]->setXP(42);
+    // Met een workout erbij: laden mag de opgeslagen streak niet overschrijven (issue #1).
+    original[0]->addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));
     original[0]->setStreak(5);
 
     QVERIFY(fq::SaveManager::saveUsers(original, path));

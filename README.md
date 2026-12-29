@@ -104,9 +104,9 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
 | `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, en dat een helling meer calorieën en XP geeft |
-| `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen |
+| `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen, streak telt mee met workouts op opeenvolgende dagen (issue #1) |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden, ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets |
+| `tst_savemanager` | opslaan en laden (de opgeslagen streak blijft staan, ook met workouts erbij), ontbrekend bestand, kapot bestand (uitzondering), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
 | `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
 
@@ -303,6 +303,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM`, `SCREEN ACHIEVEMENTS`, `RADAR` en `SCREEN STATS`; verder `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent zes schermen op de TFT (ook "Niet gestart" en de radar met `GUI_FillPolygon`) zonder flikkeren en laat de LED knipperen) |
 | 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en categorie, met uitleg per oefening), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts), `AchievementsWidget.cpp` (alle achievements met status), `HistoryWidget.cpp` (workoutgeschiedenis met details), `StatisticsWidget.cpp` (belasting per spiergroep per periode) |
 | 53 Unit tests | `tests/` |
+| 54 Bug ticket opgelost | issue #1 (streak bleef 0), opgelost op branch `issue-1-streak` in `User.cpp` (`addWorkout`) en `SaveManager.cpp`, commit met `Fixes #1` |
 | 58 Externe library | `ProgressPredictor.cpp` (Eigen: QR-ontbinding voor de kleinste-kwadratenlijn door je 1RM per dag), `third_party/eigen/` |
 
 ## Git-werkwijze
@@ -315,4 +316,4 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 - Grafische interface: body map (inloggen, workout invoeren, geschiedenis en statistieken zijn klaar).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- Bug ticket (54, 55) en OpenGL (57), zie vereistenlijst.
+- Bug ticket melden bij een ander project (55) en OpenGL (57), zie vereistenlijst.

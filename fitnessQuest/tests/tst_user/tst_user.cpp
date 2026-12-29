@@ -1,5 +1,8 @@
 #include <QtTest>
 #include "User.h"
+#include "Workout.h"
+
+#include <memory>
 
 class TstUser : public QObject
 {
@@ -10,6 +13,7 @@ private slots:
     void hashIsNotThePlainPassword();
     void sameHashAndSaltRestoreTheAccount();
     void presetWithSameNameIsReplaced();
+    void streakFollowsWorkoutDays();
 };
 
 void TstUser::correctPasswordIsAccepted()
@@ -53,6 +57,26 @@ void TstUser::presetWithSameNameIsReplaced()
     user.removePreset("Push");
     QCOMPARE(user.getPresets().size(), std::size_t(1));
     QCOMPARE(user.getPresets()[0].getName(), std::string("Pull"));
+}
+
+// Issue #1: de streak moet meetellen met workouts op opeenvolgende dagen.
+void TstUser::streakFollowsWorkoutDays()
+{
+    fq::User user("ties", "geheim", 80.0, 180.0);
+    QCOMPARE(user.getStreak(), 0);
+
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));
+    QCOMPARE(user.getStreak(), 1);   // eerste workout
+
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));
+    QCOMPARE(user.getStreak(), 1);   // zelfde dag telt niet dubbel
+
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 2)));
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 3)));
+    QCOMPARE(user.getStreak(), 3);   // drie dagen op rij
+
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 6)));
+    QCOMPARE(user.getStreak(), 1);   // dagen overgeslagen: opnieuw beginnen
 }
 
 QTEST_APPLESS_MAIN(TstUser)

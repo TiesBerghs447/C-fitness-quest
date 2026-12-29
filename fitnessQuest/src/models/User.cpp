@@ -1,4 +1,5 @@
 #include "User.h"
+#include "Workout.h"
 
 #include <algorithm>
 
@@ -137,8 +138,33 @@ void User::setStreak(int streak)
     this->streak = streak;
 }
 
+// Vereiste 54: solve bug ticket (with pull request or commit message issue link and issue branch)
+// Bugfix issue #1: de streak werd nooit bijgewerkt, dus hij bleef 0 en de streak-achievements
+// waren niet te halen. Nu telt elke nieuwe workout mee: de dag na de vorige workout is +1,
+// dezelfde dag verandert niets, en na een of meer dagen zonder training begint hij weer op 1.
 void User::addWorkout(std::shared_ptr<Workout> workout)
 {
+    if (workouts.empty())
+    {
+        streak = 1;
+    }
+    else
+    {
+        const qint64 days = workouts.back()->getDate().daysTo(workout->getDate());
+        if (days == 1)
+        {
+            ++streak;
+        }
+        else if (days > 1)
+        {
+            streak = 1;
+        }
+        else if (days == 0 && streak == 0)
+        {
+            streak = 1;   // oude bestanden hadden streak 0 opgeslagen
+        }
+        // days < 0: een oudere workout (komt niet voor bij laden, die staan op datum): niets doen
+    }
     workouts.push_back(workout);
 }
 
