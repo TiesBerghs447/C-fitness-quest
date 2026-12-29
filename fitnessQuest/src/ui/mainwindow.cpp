@@ -9,6 +9,7 @@
 #include "StatisticsWidget.h"
 #include "Achievements.h"
 #include "Workout.h"
+#include "SaveManager.h"
 
 #include <QDir>
 #include <QLabel>
@@ -47,7 +48,22 @@ MainWindow::MainWindow(QWidget *parent)
     }
     catch (const std::exception& error)
     {
-        QMessageBox::warning(this, "Opslagbestand", error.what());
+        // Issue #3: eerst het beschadigde bestand veilig zetten, anders overschrijft de volgende
+        // saveUsers() het en zijn alle oude accounts weg.
+        const QString backup = SaveManager::backupDamagedFile(savePath);
+        if (backup.isEmpty())
+        {
+            QMessageBox::critical(this, "Opslagbestand",
+                                  QString("%1\n\nHet bestand kon niet bewaard worden en wordt overschreven "
+                                          "zodra je iets opslaat. Maak eerst zelf een kopie van:\n%2")
+                                      .arg(error.what(), savePath));
+        }
+        else
+        {
+            QMessageBox::warning(this, "Opslagbestand",
+                                 QString("%1\n\nHet oude bestand is bewaard als:\n%2")
+                                     .arg(error.what(), backup));
+        }
     }
 
     stack = new QStackedWidget(this);

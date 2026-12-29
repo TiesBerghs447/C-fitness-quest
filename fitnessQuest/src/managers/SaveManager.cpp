@@ -1,5 +1,6 @@
 #include "SaveManager.h"
 
+#include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -245,5 +246,19 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
         users.push_back(std::move(user));
     }
     return true;
+}
+
+// Bugfix issue #3: een beschadigd users.json werd bij het volgende opslaan overschreven, waardoor alle
+// accounts en workouts weg waren. Nu krijgt het bestand eerst een nieuwe naam (users.json.<datum-tijd>.damaged),
+// zodat het nog hersteld kan worden. Geeft de nieuwe naam terug, of een lege QString als hernoemen mislukt.
+QString SaveManager::backupDamagedFile(const QString& filePath)
+{
+    const QString backup = filePath + "."
+        + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss") + ".damaged";
+    if (!QFile::rename(filePath, backup))
+    {
+        return QString();
+    }
+    return backup;
 }
 }

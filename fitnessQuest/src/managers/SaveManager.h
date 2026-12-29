@@ -16,6 +16,7 @@ class SaveManager
 public:
     static bool saveUsers(const std::vector<std::unique_ptr<User>>& users, const QString& filePath);
     static bool loadUsers(std::vector<std::unique_ptr<User>>& users, const QString& filePath);
+    static QString backupDamagedFile(const QString& filePath);
 };
 }
 
