@@ -313,6 +313,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 54 Bug ticket opgelost | issue #1 (streak bleef 0), opgelost op branch `issue-1-streak` in `User.cpp` (`addWorkout`) en `SaveManager.cpp`, commit met `Fixes #1` |
 | 55 Bug ticket gemeld bij een ander project | [QuintenG99/MidicontrollerSimulator#3](https://github.com/QuintenG99/MidicontrollerSimulator/issues/3): het project bouwt niet op Linux en macOS, omdat `#include "sim_buttonstate.h"` en `#include "command.h"` andere hoofdletters gebruiken dan de bestanden `Sim_ButtonState.h` en `Command.h` |
 | 58 Externe library | `ProgressPredictor.cpp` (Eigen: QR-ontbinding voor de kleinste-kwadratenlijn door je 1RM per dag), `third_party/eigen/` |
+| 60 Nice extra | 1. **TFT-dashboard op de PSoC**: zes schermen liggend (320 x 240) zonder flikkeren, spinnenweb-radar van de spiergroepen (deze periode tegenover de vorige) en "Niet gestart" na 5 s zonder `PING` (`fitnessQuestPSoC/fitnessQuest/main.c` `drawStatsScreen`, `mainwindow.cpp` `updateBoardScreen`). 2. **Gamification**: XP, levels en 25 achievements met voortgang, melding en signaal naar het bord (`Achievements.cpp`). 3. **Oefeningendatabase en sportwetenschap**: 156 oefeningen met stapsgewijze uitleg (kracht, fysio, stretches, cardio) en calorieën met MET-waarden en de ACSM-formule met helling (`ExerciseDatabase.cpp`, `CardioExercise.cpp`) |
 
 ## Git-werkwijze
 

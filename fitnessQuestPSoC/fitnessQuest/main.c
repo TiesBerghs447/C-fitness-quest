@@ -374,6 +374,10 @@ static void drawRadarLine(const int *values, GUI_COLOR line)
     GUI_SetPenSize(1);
 }
 
+// Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+// Het bord is een tweede scherm voor de app: zes schermen op de TFT (liggend, 320 x 240), getekend zonder
+// flikkeren. Dit scherm tekent een spinnenweb-radar van de spiergroepen: blauw is deze periode, grijs de vorige.
+// Vereiste 59 vraagt alleen communicatie met hardware; al dit tekenwerk is extra.
 static void drawStatsScreen(void)
 {
     int full[RADAR_AXES];

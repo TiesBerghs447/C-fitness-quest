@@ -49,6 +49,9 @@ double CardioExercise::getInclinePercent() const
 // Vereiste 27: useful proven (dynamic) polymorphism
 // Welke versie wordt uitgevoerd wordt pas tijdens het draaien bepaald (virtual), via de
 // Exercise-pointer in Workout. Hier wordt dus de cardio-versie aangeroepen.
+// Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+// Sportwetenschap in de berekening: MET-waarden per oefening en de ACSM-formule met helling,
+// zodat calorieën voor wandelen en lopen realistisch zijn in plaats van een vast getal.
 // Met helling en een bekende afstand gebruiken we de ACSM-formules voor lopen en wandelen
 // (American College of Sports Medicine). Die rekenen het zuurstofverbruik (VO2, ml/kg/min) uit
 // snelheid (m/min) en helling (als fractie, 10 % = 0.10):

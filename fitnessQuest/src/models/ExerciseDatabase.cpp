@@ -7,6 +7,9 @@
 namespace fq
 {
 
+// Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+// Samen met RecoveryDatabase en CardioDatabase bevat de app 156 oefeningen (kracht, fysio, stretches en
+// cardio), elk met spiergroepen en een stapsgewijze uitleg hoe je de oefening goed uitvoert.
 ExerciseDefinition ExerciseDatabase::createBenchPress()
 {
     ExerciseDefinition exercise(

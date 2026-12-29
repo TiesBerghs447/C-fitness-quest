@@ -97,6 +97,9 @@ struct Rule
     std::function<int(const User&, const Totals&)> progress;   // hoe ver de gebruiker nu is
 };
 
+// Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+// Gamification: XP, levels en 25 achievements met voortgang. Ze motiveren om vaker en gevarieerder te
+// trainen; een nieuw achievement geeft een melding in de app en een signaal naar het bord.
 // Vereiste 49: useful usage of a lambda function
 // Elk achievement is een naam, een doel en een lambda die zegt hoe ver de gebruiker is. Een nieuw
 // achievement toevoegen is één regel in deze lijst, de rest van de code blijft gelijk.

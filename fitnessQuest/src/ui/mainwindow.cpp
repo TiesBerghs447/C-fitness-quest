@@ -263,6 +263,9 @@ void MainWindow::onWorkoutSaved(std::shared_ptr<Workout> workout)
                                  + (newAchievements.isEmpty() ? QString() : "\n\nNieuwe achievements:" + newAchievements));
 }
 
+// Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+// De app beslist welk TFT-scherm het bord toont, passend bij de pagina die open staat (login, welkom,
+// workout, achievements of statistieken met radar). Samen met PING/BYE weet het bord altijd of de app draait.
 void MainWindow::updateBoardScreen()
 {
     User* user = userManager.getCurrentUser();
