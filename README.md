@@ -72,13 +72,13 @@ Het project is te bouwen op een schone pc met alleen Qt.
    ```
 2. Open **Qt Creator** en kies *File → Open File or Project…*.
 3. Open `fitnessQuest/fitnessQuest.pro` (alleen de app) of `fitnessQuest/fitnessQuestAll.pro` (de app **en** alle tests).
-4. Kies bij *Configure Project* de kit **Desktop Qt 6.11.2 MinGW 64-bit** en klik *Configure Project*.
+4. Kies bij *Configure Project* de kit **Desktop Qt 6.11.3 llvm-mingw 64-bit** en klik *Configure Project*. Andere kits missen soms Qt Serial Port.
 5. Bouw met **Ctrl+B** (of de hamer linksonder).
 6. Start de app met **Ctrl+R** (de groene pijl).
 
 ### Bouwen zonder Qt Creator (command line)
 
-Vanuit een terminal waarin de Qt-omgeving staat (bijvoorbeeld *Qt 6.11.2 (MinGW 64-bit)* uit het startmenu):
+Vanuit een terminal waarin de Qt-omgeving staat (bijvoorbeeld *Qt 6.11.3 (llvm-mingw 64-bit)* uit het startmenu):
 
 ```bash
 cd fitnessQuest
@@ -271,8 +271,15 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 6 Compositie | `StrengthExercise.h` (`vector<Set>`) |
 | 7, 8, 9 Basisklasse, abstract, virtual | `Exercise.h` |
 | 10 Geen OOP-fouten | zie hele project; virtuele destructor, geen publieke velden |
+| 11 Schone main | `main.cpp` maakt alleen `QApplication` en `MainWindow` aan en start de event loop; alle logica zit in klassen |
 | 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h`, `SaveManager.cpp` (hulpfuncties in naamloze namespace) |
 | 13 Include guards | alle headers |
+| 14 Uniforme codestijl | camelCase voor functies en variabelen, PascalCase voor klassen, één klasse per header/cpp-paar, commentaar boven functies en bij elke vereiste |
+| 15 Aparte headers | elke klasse heeft een eigen `.h` en `.cpp` in `src/` (header-only: `WorkoutPreset.h`, `MuscleGroup.h`, `ExerciseCategory.h`) |
+| 16, 17 Compileert, crasht niet, volledig werkend | `fitnessQuestAll.pro` bouwt de app en alle tests; alle unit tests slagen, zie [Tests draaien](#tests-draaien) |
+| 18 Genoeg git-commits | zie de commitgeschiedenis op GitHub (sinds november, ongeveer wekelijks of vaker) |
+| 19 Juiste bestanden op git | alleen broncode, tests, README en de gevendorde Eigen-headers; `build/`, `*.user`, `.qtcreator/` staan in `.gitignore` |
+| 20 Build manual | [Bouwen vanaf nul](#bouwen-vanaf-nul-build-manual) in deze README |
 | 21, 22 Default- en parameterconstructors | `Set.cpp`, `User.cpp`, `CardioExercise.cpp` |
 | 23 Kopieerconstructors | `Set.cpp`, `MuscleProgress.cpp` |
 | 24 Destructors | `Exercise.cpp`, `mainwindow.cpp` |
