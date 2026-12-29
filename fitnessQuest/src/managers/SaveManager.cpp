@@ -218,11 +218,12 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
 
         user->setLevel(object["level"].toInt(1));
         user->setXP(object["xp"].toInt());
-        user->setStreak(object["streak"].toInt());
         for (const QJsonValue& workoutValue : object["workouts"].toArray())
         {
             user->addWorkout(workoutFromJson(workoutValue.toObject()));
         }
+        // Pas na de workouts: addWorkout() rekent de streak bij, de opgeslagen waarde wint.
+        user->setStreak(object["streak"].toInt());
         // Oudere bestanden hebben geen "presets": dan blijft de lijst gewoon leeg.
         for (const QJsonValue& presetValue : object["presets"].toArray())
         {
