@@ -16,6 +16,7 @@ private slots:
     void savedUsersComeBackAfterLoading();
     void missingFileReturnsFalse();
     void corruptFileThrows();
+    void damagedFileIsKeptAsBackup();
     void savedWorkoutsComeBackAfterLoading();
     void savedCardioComesBackAfterLoading();
     void savedPresetsComeBackAfterLoading();
@@ -180,6 +181,27 @@ void TstSaveManager::savedPresetsComeBackAfterLoading()
     QCOMPARE(items[1].sets, 4);
     QCOMPARE(items[2].exercise, std::string("Treadmill Run"));
     QCOMPARE(presets[1].getName(), std::string("Benen"));
+}
+
+// Issue #3: een beschadigd bestand moet een nieuwe naam krijgen, zodat opslaan het niet overschrijft.
+void TstSaveManager::damagedFileIsKeptAsBackup()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("users.json");
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[{\"username\": \"ties\"");   // laatste ] ontbreekt
+    }
+
+    QString backup = fq::SaveManager::backupDamagedFile(path);
+
+    QVERIFY(!backup.isEmpty());
+    QVERIFY(backup.endsWith(".damaged"));
+    QVERIFY(!QFile::exists(path));               // de plek is vrij voor een nieuw bestand
+    QFile kept(backup);
+    QVERIFY(kept.open(QIODevice::ReadOnly));
+    QCOMPARE(kept.readAll(), QByteArray("[{\"username\": \"ties\""));   // inhoud onveranderd
 }
 
 QTEST_APPLESS_MAIN(TstSaveManager)
