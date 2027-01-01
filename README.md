@@ -28,12 +28,12 @@ en achievements. Eindopdracht C++.
 | Calorieën en XP per oefening (polymorfisme) | klaar |
 | Volume, geschatte 1RM (Epley) per set | klaar |
 | Spierbelasting per spier over meerdere workouts (`Statistics`, `MuscleProgress`) | klaar |
-| Accounts met gehasht wachtwoord (SHA-256 + salt), inloggen en uitloggen | klaar |
+| Accounts met gehasht wachtwoord (SHA-256 + salt), inloggen, uitloggen en account verwijderen (met waarschuwing) | klaar |
 | Opslaan en laden van gebruikers en hun workouts (sets, oefeningen, datum) in JSON (`SaveManager`) | klaar |
-| Levels, XP en achievements (25 achievements: aantal workouts, level, streak, sets, herhalingen, totaal getild gewicht, 100 kg club, verschillende oefeningen en spiergroepen, stretchen, fysio en weekendtrainingen. Elk met voortgang; pagina `AchievementsWidget` met gehaald/niet gehaald, melding en PSoC-signaal bij een nieuwe) | klaar |
+| Levels, XP en achievements (39 achievements: aantal workouts, level, streak in weken op rij, sets, herhalingen, totaal getild gewicht, 100 kg club, verschillende oefeningen en spiergroepen, stretchen, fysio, weekendtrainingen, The 1000 Club (squat + bench + deadlift samen 454 kg), krachtrecords op bankdrukken, squat en deadlift, lichaamsgewicht, pull-ups, push-ups en cardio-afstand en -tijd. Elk met voortgang; pagina `AchievementsWidget` met gehaald/niet gehaald, melding en PSoC-signaal bij een nieuwe) | klaar |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
-| Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan, 3D-lichaam dat live kleurt met de spieren van je afgevinkte sets) | klaar |
+| Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan, 3D-lichaam dat live kleurt met de spieren van je afgevinkte sets. Een oefening haal je weg met "Verwijderen" op het blok, een niet-opgeslagen workout met "Workout verwijderen"; is er al iets afgevinkt, dan vraagt de app eerst bevestiging) | klaar |
 | 156 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 14 cardio-oefeningen in `CardioDatabase`. Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
 | Cardio in de workout met een eigen blok (`CardioBlockWidget`): minuten, afstand, gemiddelde hartslag en bij loopbandoefeningen de helling (%). Met afstand en helling rekent de app de calorieën met de ACSM-formule (snelheid en helling), en per procent helling krijg je 10 % meer XP. Wordt opgeslagen als `CardioExercise` en getoond in de geschiedenis | klaar |
 | Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening en een klein 3D-lichaam dat de spieren van die oefening laat oplichten. Met vinkjes kies je meerdere oefeningen in één keer; ze blijven aangevinkt als je verder zoekt of filtert (`ExerciseSearchDialog`) | klaar |
@@ -105,10 +105,10 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
 | `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, dat een helling meer calorieën en XP geeft, dat de beste oefeningen voor een spier op volgorde staan, dat elke spier minstens één krachtoefening heeft, gewogen sets per spier, de balans-waarschuwing en de uitleg met links om een oefening toe te voegen |
-| `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen, streak telt mee met workouts op opeenvolgende dagen (issue #1) |
-| `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden (de opgeslagen streak blijft staan, ook met workouts erbij), ontbrekend bestand, kapot bestand (uitzondering), een beschadigd bestand wordt bewaard als back-up (issue #3), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets, en het gekozen thema per gebruiker |
-| `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
+| `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen, streak telt weken op rij met minstens één workout (issue #1) |
+| `tst_usermanager` | registreren, inloggen, uitloggen, de signalen daarbij en account verwijderen |
+| `tst_savemanager` | opslaan en laden (de streak wordt weer uit de workouts berekend), ontbrekend bestand, kapot bestand (uitzondering), een beschadigd bestand wordt bewaard als back-up (issue #3), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets, en het gekozen thema per gebruiker |
+| `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, dat een set van 100 kg "100 kg club" ontgrendelt en dat The 1000 Club pas bij 454 kg opengaat |
 | `tst_objloader` | OBJ-lader van de body map: vierkant wordt 2 driehoeken, objecten met dezelfde naam samenvoegen, normaal zelf berekenen, foute index en ontbrekend bestand geven een exception, het meegeleverde model heeft een object voor elk van de 47 spieren en het skelet |
 | `tst_theme` | elke themanaam in `users.json` geeft hetzelfde thema terug, een onbekende of lege naam geeft het standaardthema, geen stylesheet heeft nog een `@kleur` over, en `apply` zet het thema en de body map-kleuren |
 | `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
@@ -203,6 +203,7 @@ classDiagram
         +logout()
         +saveToFile(QString) bool
         +loadFromFile(QString) bool
+        +removeCurrentUser() bool
     }
     class SaveManager {
         +saveUsers(users, path)$ bool
