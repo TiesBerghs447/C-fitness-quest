@@ -11,8 +11,16 @@
 #include <QVBoxLayout>
 #include <QTimer>
 
+// Vereiste 14: maintainability by clean uniform code style and good function naming and/or comments everywhere
+// Elke klasse volgt dezelfde stijl: PascalCase voor klassen, camelCase voor functies en variabelen,
+// een eigen .h/.cpp-paar en een korte uitleg boven elke functie over wat ze doet en waarom.
+
+// Eén blok op het workoutscherm voor één krachtoefening (zoals in de Heavy-app): een rij per set met
+// gewicht, herhalingen, RPE en een vinkje, plus een eigen rusttimer die start zodra je een set afvinkt.
 namespace fq
 {
+// Bouwt de titel, de rustinstelling (standaard 90 s), de lijst met sets en de knop "+ set".
+// startSets komt uit een preset: zo krijgt het blok meteen evenveel sets als de vorige keer.
 ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, int startSets, QWidget* parent)
     : QWidget(parent), name(exerciseName)
 {
@@ -48,11 +56,14 @@ ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, int startS
     }
 }
 
+// Aantal sets in dit blok, ook de niet afgevinkte. Nodig om een preset met het juiste aantal sets op te slaan.
 int ExerciseBlockWidget::setCount() const
 {
     return static_cast<int>(rows.size());
 }
 
+// Voegt onderaan een nieuwe setrij toe. De rij neemt de waarden van de vorige set over, en het vinkje
+// start de rusttimer en laat via restStarted het PSoC-bord meetellen.
 void ExerciseBlockWidget::addSetRow()
 {
     SetRow row;
@@ -107,11 +118,13 @@ void ExerciseBlockWidget::addSetRow()
     emit changed();
 }
 
+// Naam van de oefening, om bij het opslaan de juiste ExerciseDefinition op te zoeken.
 QString ExerciseBlockWidget::exerciseName() const
 {
     return name;
 }
 
+// Alleen de afgevinkte sets worden opgeslagen: een set die je niet gedaan hebt telt niet mee.
 std::vector<Set> ExerciseBlockWidget::completedSets() const
 {
     std::vector<Set> result;
@@ -127,6 +140,7 @@ std::vector<Set> ExerciseBlockWidget::completedSets() const
     return result;
 }
 
+// Volume (gewicht x herhalingen) van de afgevinkte sets, voor de live teller bovenaan het workoutscherm.
 double ExerciseBlockWidget::totalVolume() const
 {
     double volume = 0.0;
@@ -140,6 +154,8 @@ double ExerciseBlockWidget::totalVolume() const
     return volume;
 }
 
+// Wordt elke seconde aangeroepen door restTimer. Telt af, stuurt de resterende tijd door naar het bord
+// (restTick) en meldt restFinished wanneer de rust voorbij is.
 void ExerciseBlockWidget::onRestTick()
 {
     --restRemaining;

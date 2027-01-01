@@ -13,6 +13,7 @@
 
 namespace fq
 {
+// Geschiedenispagina: links de lijst met workouts, rechts de details van de gekozen workout.
 HistoryWidget::HistoryWidget(QWidget* parent)
     : QWidget(parent)
 {
@@ -34,6 +35,8 @@ HistoryWidget::HistoryWidget(QWidget* parent)
     connect(list, &QListWidget::currentRowChanged, this, &HistoryWidget::showDetails);
 }
 
+// Zet alle workouts van de gebruiker in de lijst, nieuwste bovenaan, met per workout een korte samenvatting
+// (oefeningen, sets, volume en XP). De laatste workout wordt meteen geselecteerd.
 void HistoryWidget::showUser(const User& user)
 {
     bodyWeightKg = user.getWeight();
@@ -75,6 +78,8 @@ void HistoryWidget::showUser(const User& user)
     }
 }
 
+// Toont de gekozen workout als HTML: per krachtoefening elke set met gewicht, herhalingen en RPE, per
+// cardio-oefening de duur, afstand, helling en hartslag, en onderaan het totaal aan XP en kcal.
 void HistoryWidget::showDetails(int row)
 {
     if (row < 0 || row >= static_cast<int>(workouts.size()))

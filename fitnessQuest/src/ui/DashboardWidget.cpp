@@ -12,6 +12,8 @@
 
 namespace fq
 {
+// Startpagina na het inloggen: welkom, level met XP-balk, workouts, streak, achievements,
+// de knop "Start workout" en de laatste drie workouts.
 DashboardWidget::DashboardWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -44,6 +46,8 @@ DashboardWidget::DashboardWidget(QWidget *parent)
     connect(startButton, &QPushButton::clicked, this, &DashboardWidget::startWorkoutClicked);
 }
 
+// Vult alle labels met de gegevens van de ingelogde gebruiker. Wordt opnieuw aangeroepen na elke
+// opgeslagen workout, zodat level, streak en achievements meteen kloppen.
 void DashboardWidget::showUser(const User& user)
 {
     welcomeLabel->setText("Welkom, " + QString::fromStdString(user.getUsername()) + "!");

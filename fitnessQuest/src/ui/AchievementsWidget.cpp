@@ -8,6 +8,7 @@
 
 namespace fq
 {
+// Pagina met alle achievements: bovenaan hoeveel je er gehaald hebt, daaronder de volledige lijst.
 AchievementsWidget::AchievementsWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -19,6 +20,8 @@ AchievementsWidget::AchievementsWidget(QWidget *parent)
     layout->addWidget(list);
 }
 
+// Vult de lijst opnieuw voor deze gebruiker. Gehaalde achievements krijgen een vinkje, de andere een kruisje
+// en grijze tekst, telkens met de voortgang (bijvoorbeeld 3/7) zodat je ziet hoe ver je nog moet.
 void AchievementsWidget::showUser(const User& user)
 {
     const std::vector<AchievementStatus> all = Achievements::getAll(user);

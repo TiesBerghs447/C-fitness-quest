@@ -11,6 +11,8 @@
 
 namespace fq
 {
+// Blok voor één cardio-oefening: minuten, afstand (optioneel), hartslag (optioneel) en een vinkje.
+// Het hellingsveld staat alleen aan bij oefeningen op een loopband (showIncline), want alleen daar telt het.
 CardioBlockWidget::CardioBlockWidget(const QString& exerciseName, bool showIncline, QWidget* parent)
     : QWidget(parent), name(exerciseName)
 {
@@ -62,16 +64,20 @@ CardioBlockWidget::CardioBlockWidget(const QString& exerciseName, bool showIncli
     connect(distanceEdit, &QDoubleSpinBox::valueChanged, this, &CardioBlockWidget::changed);
 }
 
+// Naam van de oefening, om bij het opslaan de juiste ExerciseDefinition op te zoeken.
 QString CardioBlockWidget::exerciseName() const
 {
     return name;
 }
 
+// Het blok telt alleen mee als het afgevinkt is en er minstens één minuut is ingevuld.
 bool CardioBlockWidget::isDone() const
 {
     return doneBox->isChecked() && minutesEdit->value() > 0;
 }
 
+// Maakt van de ingevulde velden een CardioExercise die in de workout komt. Calorieën en XP rekent
+// CardioExercise zelf uit, met de afstand en de helling als die ingevuld zijn.
 std::shared_ptr<CardioExercise> CardioBlockWidget::createExercise(std::shared_ptr<const ExerciseDefinition> definition) const
 {
     return std::make_shared<CardioExercise>(definition,
