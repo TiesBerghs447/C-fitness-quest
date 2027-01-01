@@ -1,7 +1,10 @@
 #include "ExerciseSearchDialog.h"
+#include "BodyMapWidget.h"
 #include "ExerciseDatabase.h"
 
 #include <QComboBox>
+#include <algorithm>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -15,7 +18,7 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
     : QDialog(parent)
 {
     setWindowTitle("Oefening zoeken");
-    resize(400, 500);
+    resize(760, 560);
 
     definitions = ExerciseDatabase::getAllExercises();
 
@@ -67,11 +70,21 @@ ExerciseSearchDialog::ExerciseSearchDialog(QWidget* parent)
     chooseButton = new QPushButton("Kies", this);
     chooseButton->setToolTip("Vink meerdere oefeningen aan om ze in één keer toe te voegen.");
 
+    // Naast de lijst een 3D-lichaam dat oplicht met de spieren die de oefening gebruikt.
+    preview = new BodyMapWidget(this);
+    preview->setToolTip("Spieren van deze oefening: rood = de belangrijkste spier");
+
+    auto* listColumn = new QVBoxLayout;
+    listColumn->addWidget(searchEdit);
+    listColumn->addWidget(typeCombo);
+    listColumn->addWidget(categoryCombo);
+    listColumn->addWidget(resultList);
+    auto* row = new QHBoxLayout;
+    row->addLayout(listColumn, 3);
+    row->addWidget(preview, 2);
+
     auto* layout = new QVBoxLayout(this);
-    layout->addWidget(searchEdit);
-    layout->addWidget(typeCombo);
-    layout->addWidget(categoryCombo);
-    layout->addWidget(resultList);
+    layout->addLayout(row, 1);
     layout->addWidget(descriptionLabel);
     layout->addWidget(chooseButton);
 
@@ -132,10 +145,24 @@ void ExerciseSearchDialog::showDescription(const QString& name)
         if (QString::fromStdString(exercise.getName()) == name)
         {
             descriptionLabel->setText(QString::fromStdString(exercise.getDescription()));
+
+            // Spierverdeling van de oefening, de grootste spier wordt 1.0 (rood)
+            double strongest = 0.0;
+            for (const auto& [muscle, share] : exercise.getMuscleActivation())
+            {
+                strongest = std::max(strongest, share);
+            }
+            std::map<Muscle, double> loads;
+            for (const auto& [muscle, share] : exercise.getMuscleActivation())
+            {
+                loads[muscle] = strongest > 0.0 ? share / strongest : 0.0;
+            }
+            preview->setMuscleLoads(loads);
             return;
         }
     }
     descriptionLabel->setText("Selecteer een oefening om de uitleg te zien.");
+    preview->setMuscleLoads({});
 }
 
 QStringList ExerciseSearchDialog::selectedExercises() const

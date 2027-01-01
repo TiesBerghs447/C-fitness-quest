@@ -1,4 +1,4 @@
-QT += widgets serialport
+QT += widgets serialport openglwidgets   # openglwidgets: QOpenGLWidget voor de 3D body map
 
 CONFIG += c++17
 
@@ -36,6 +36,8 @@ SOURCES += \
     src/models/RecoveryDatabase.cpp \
     src/models/CardioDatabase.cpp \
     src/models/ProgressPredictor.cpp \
+    src/models/ObjLoader.cpp \
+    src/models/MuscleAdvice.cpp \
     src/models/ExerciseDefinition.cpp \
     src/models/MuscleProgress.cpp \
     src/models/Set.cpp \
@@ -44,6 +46,9 @@ SOURCES += \
     src/ui/HistoryWidget.cpp \
     src/ui/CardioBlockWidget.cpp \
     src/ui/StatisticsWidget.cpp \
+    src/ui/BodyMapWidget.cpp \
+    src/ui/BodyMapPanel.cpp \
+    src/ui/Theme.cpp \
     src/ui/ExerciseBlockWidget.cpp \
     src/ui/ExerciseSearchDialog.cpp \
     src/ui/WorkoutWidget.cpp \
@@ -70,6 +75,8 @@ HEADERS += \
     src/models/RecoveryDatabase.h \
     src/models/CardioDatabase.h \
     src/models/ProgressPredictor.h \
+    src/models/ObjLoader.h \
+    src/models/MuscleAdvice.h \
     src/models/ExerciseDefinition.h \
     src/models/Muscle.h \
     src/models/MuscleGroup.h \
@@ -82,6 +89,9 @@ HEADERS += \
     src/ui/HistoryWidget.h \
     src/ui/CardioBlockWidget.h \
     src/ui/StatisticsWidget.h \
+    src/ui/BodyMapWidget.h \
+    src/ui/BodyMapPanel.h \
+    src/ui/Theme.h \
     src/ui/ExerciseBlockWidget.h \
     src/ui/ExerciseSearchDialog.h \
     src/ui/WorkoutWidget.h \
@@ -104,7 +114,7 @@ FORMS += \
 # Resources
 # =========================
 
-RESOURCES +=
+RESOURCES += resources/resources.qrc   # shaders en 3D-model zitten in het programma zelf
 
 # =========================
 # Deployment

@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>shaders/body.vert</file>
+        <file>shaders/body.frag</file>
+        <file>shaders/scene.vert</file>
+        <file>shaders/scene.frag</file>
+        <file>models/body.obj</file>
+    </qresource>
+</RCC>

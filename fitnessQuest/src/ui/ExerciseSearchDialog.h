@@ -17,6 +17,11 @@ class QLabel;
 
 namespace fq
 {
+class BodyMapWidget;
+}
+
+namespace fq
+{
 // Vereiste 51: useful Qt class (self made)
 // Eigen venster om een oefening te zoeken. Het erft van QDialog, dus het is een los venster dat
 // blijft staan tot de gebruiker een keuze maakt of het sluit.
@@ -43,6 +48,7 @@ private:
     std::vector<ExerciseDefinition> definitions;
     QPushButton* chooseButton;
     QLabel* descriptionLabel;
+    BodyMapWidget* preview;   // klein lichaam met de spieren van de geselecteerde oefening
     QStringList chosen;   // aangevinkt, blijft bewaard als je zoekt of filtert
 };
 }
