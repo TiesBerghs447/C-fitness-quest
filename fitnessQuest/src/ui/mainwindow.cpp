@@ -10,7 +10,11 @@
 #include "Achievements.h"
 #include "Workout.h"
 #include "SaveManager.h"
+#include "Theme.h"
+#include "BodyMapWidget.h"
 
+#include <QButtonGroup>
+#include <QComboBox>
 #include <QDir>
 #include <QLabel>
 #include <QMessageBox>
@@ -32,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    Theme::apply(Theme::Id::DarkBlue);   // standaardthema tot er iemand inlogt
 
     // Vereiste 47: useful usage of (modern) file-I/O
     // Bij het starten worden de opgeslagen gebruikers geladen uit users.json in de map van de app.
@@ -91,12 +96,17 @@ MainWindow::MainWindow(QWidget *parent)
     pages->addWidget(statsPage);
     pages->addWidget(achievementsPage);
 
-    // Zijbalk: elke knop toont een pagina
+    // Zijbalk: elke knop toont een pagina. De knop van de open pagina blijft ingedrukt
+    // (checkable in een exclusieve QButtonGroup), zodat je ziet waar je bent.
     auto* sidebarLayout = new QVBoxLayout;
-    auto addNav = [this, sidebarLayout](const QString& text, QWidget* page) {
+    auto* navGroup = new QButtonGroup(this);
+    auto addNav = [this, sidebarLayout, navGroup](const QString& text, QWidget* page) {
         auto* button = new QPushButton(text, welcomePage);
+        button->setCheckable(true);
+        navGroup->addButton(button);
         sidebarLayout->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, page] { pages->setCurrentWidget(page); });
+        connect(pages, &QStackedWidget::currentChanged, button, [this, button, page] { button->setChecked(pages->currentWidget() == page); });
     };
     addNav("Dashboard", dashboard);
     addNav("Workout", workoutWidget);
@@ -104,9 +114,16 @@ MainWindow::MainWindow(QWidget *parent)
     addNav("Statistieken", statsPage);
     addNav("Achievements", achievementsPage);
     sidebarLayout->addStretch();
+    // Thema kiezen: geldt meteen voor de hele app en wordt bij de gebruiker bewaard
+    themeCombo = new QComboBox(welcomePage);
+    themeCombo->addItems(Theme::names());
+    sidebarLayout->addWidget(new QLabel("Thema", welcomePage));
+    sidebarLayout->addWidget(themeCombo);
     sidebarLayout->addWidget(logoutButton);
 
     auto* sidebar = new QWidget(welcomePage);
+    sidebar->setObjectName("sidebar");   // voor de stylesheet (#sidebar)
+    sidebar->setAttribute(Qt::WA_StyledBackground);
     sidebar->setLayout(sidebarLayout);
     sidebar->setFixedWidth(200);
 
@@ -145,7 +162,30 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     // De knop "Start workout" op het dashboard opent de workoutpagina (eigen signal van DashboardWidget).
+    connect(themeCombo, &QComboBox::currentIndexChanged, this, [this](int index) {
+        const auto id = static_cast<Theme::Id>(index);
+        Theme::apply(id);
+        for (BodyMapWidget* map : findChildren<BodyMapWidget*>())
+        {
+            const BodyMapColors colors = Theme::bodyMapColors();
+            map->setBackground(colors.top, colors.bottom, colors.glow);
+        }
+        User* user = userManager.getCurrentUser();
+        if (user != nullptr && user->getTheme() != Theme::key(id).toStdString())
+        {
+            user->setTheme(Theme::key(id).toStdString());
+            saveUsers();
+        }
+    });
     connect(dashboard, &DashboardWidget::startWorkoutClicked, this, [this] { pages->setCurrentWidget(workoutWidget); });
+    // + bij een oefening in de uitleg van de body map: op de geschiedenis- of statistiekenpagina
+    // komt hij als blok op de workoutpagina, en die pagina gaat open.
+    const auto addToWorkout = [this](const QString& name) {
+        workoutWidget->addExercise(name);
+        pages->setCurrentWidget(workoutWidget);
+    };
+    connect(historyPage, &HistoryWidget::addExerciseRequested, this, addToWorkout);
+    connect(statsPage, &StatisticsWidget::addExerciseRequested, this, addToWorkout);
 
     // Vereiste 59: project that communicates (e.g. UART, BT) with hardware
     // De app stuurt de rusttimer naar het PSoC-bord, dat de LED laat knipperen. Is er geen bord
@@ -154,6 +194,13 @@ MainWindow::MainWindow(QWidget *parent)
     connect(workoutWidget, &WorkoutWidget::restStarted, this,
             [this](int seconds) { serial.send(QString("REST %1").arg(seconds)); });
     connect(workoutWidget, &WorkoutWidget::restFinished, this, [this] { serial.send("REST_DONE"); });
+    // Een aangeklikte spier verschijnt een paar seconden op het TFT-scherm.
+    const auto showMuscle = [this](const QString& name, int percent, double sets) {
+        serial.send(QString("MUSCLE %1 %2 %3").arg(percent).arg(qRound(sets)).arg(name));
+    };
+    connect(workoutWidget, &WorkoutWidget::muscleShown, this, showMuscle);
+    connect(historyPage, &HistoryWidget::muscleShown, this, showMuscle);
+    connect(statsPage, &StatisticsWidget::muscleShown, this, showMuscle);
     // Het TFT-scherm volgt de app: andere pagina of een gestarte workout geeft een ander scherm.
     connect(pages, &QStackedWidget::currentChanged, this, &MainWindow::updateBoardScreen);
     connect(workoutWidget, &WorkoutWidget::workoutStarted, this, &MainWindow::updateBoardScreen);
@@ -207,6 +254,8 @@ void MainWindow::showWelcome(const QString&)
         historyPage->showUser(*user);
         statsPage->showUser(*user);
         workoutWidget->setPresets(user->getPresets());
+        workoutWidget->setBodyWeight(user->getWeight());
+        themeCombo->setCurrentIndex(static_cast<int>(Theme::fromKey(QString::fromStdString(user->getTheme()))));
     }
     pages->setCurrentIndex(0);
     stack->setCurrentWidget(welcomePage);

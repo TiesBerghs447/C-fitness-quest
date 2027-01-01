@@ -1,4 +1,6 @@
 #include "ExerciseDatabase.h"
+
+#include <algorithm>
 #include "ExerciseCategory.h"
 #include "ExerciseDefinition.h"
 #include "RecoveryDatabase.h"
@@ -909,5 +911,28 @@ ExerciseDatabase::getAllExercises()
         all.insert(all.end(), list.begin(), list.end());
     }
     return all;
+}
+
+// Sorteert op hoeveel procent van de oefening op deze spier komt (muscleActivation).
+std::vector<ExerciseDefinition> ExerciseDatabase::bestFor(Muscle muscle, ExerciseType type, std::size_t count)
+{
+    std::vector<std::pair<double, ExerciseDefinition>> found;
+    for (const ExerciseDefinition& exercise : getAllExercises())
+    {
+        const auto& activation = exercise.getMuscleActivation();
+        const auto it = activation.find(muscle);
+        if (typeOf(exercise.getCategory()) == type && it != activation.end() && it->second > 0.0)
+        {
+            found.emplace_back(it->second, exercise);
+        }
+    }
+    std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+
+    std::vector<ExerciseDefinition> best;
+    for (std::size_t i = 0; i < found.size() && i < count; ++i)
+    {
+        best.push_back(found[i].second);
+    }
+    return best;
 }
 }

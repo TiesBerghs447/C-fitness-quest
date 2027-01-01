@@ -33,6 +33,7 @@ private:
 
     std::vector<std::shared_ptr<Workout>> workouts;
     std::vector<WorkoutPreset> presets;   // eigen workout-sjablonen
+    std::string theme;                    // gekozen thema ("dark", "sport", "light", "glass"), leeg = standaard
 
 public:
     User();
@@ -83,6 +84,11 @@ public:
     int getWorkoutCount() const;
 
     const std::vector<WorkoutPreset>& getPresets() const;
+
+    // Vereiste 33: correct usage of inline function
+    // Kleine getter en setter die in de header staan: de compiler kan ze direct invullen.
+    const std::string& getTheme() const { return theme; }
+    void setTheme(const std::string& newTheme) { theme = newTheme; }
     // Een preset met dezelfde naam wordt overschreven, zo kun je een sjabloon bijwerken.
     void savePreset(const WorkoutPreset& preset);
     void removePreset(const std::string& name);

@@ -141,6 +141,7 @@ bool SaveManager::saveUsers(const std::vector<std::unique_ptr<User>>& users, con
         object["level"] = user->getLevel();
         object["xp"] = user->getXP();
         object["streak"] = user->getStreak();
+        object["theme"] = QString::fromStdString(user->getTheme());
 
         QJsonArray workoutsArray;
         for (const auto& workout : user->getWorkouts())
@@ -225,6 +226,7 @@ bool SaveManager::loadUsers(std::vector<std::unique_ptr<User>>& users, const QSt
         }
         // Pas na de workouts: addWorkout() rekent de streak bij, de opgeslagen waarde wint.
         user->setStreak(object["streak"].toInt());
+        user->setTheme(object["theme"].toString().toStdString());   // ontbreekt in oude bestanden: leeg = standaard
         // Oudere bestanden hebben geen "presets": dan blijft de lijst gewoon leeg.
         for (const QJsonValue& presetValue : object["presets"].toArray())
         {
@@ -261,4 +263,4 @@ QString SaveManager::backupDamagedFile(const QString& filePath)
     }
     return backup;
 }
-}
+}

@@ -2,6 +2,8 @@
 #include "ExerciseBlockWidget.h"
 #include "CardioBlockWidget.h"
 #include "CardioExercise.h"
+#include "BodyMapPanel.h"
+#include "BodyMapWidget.h"
 #include "ExerciseDatabase.h"
 #include "ExerciseSearchDialog.h"
 
@@ -48,6 +50,15 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     blocksLayout->addStretch();
     scroll->setWidget(content);
 
+    // Naast de blokken een 3D-lichaam dat live kleurt met de spieren van de afgevinkte sets.
+    auto* bodyPanel = new BodyMapPanel(this);
+    bodyPanel->setTitle("Getraind in deze workout:");
+    bodyPanel->setShowBalance(false);   // één workout is altijd scheef (bv. een borstdag)
+    bodyMap = bodyPanel->map();
+    auto* workRow = new QHBoxLayout;
+    workRow->addWidget(scroll, 3);
+    workRow->addWidget(bodyPanel, 2);
+
     auto* topBar = new QHBoxLayout;
     topBar->addWidget(timerLabel);
     topBar->addWidget(volumeLabel);
@@ -68,7 +79,7 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     auto* layout = new QVBoxLayout(this);
     layout->addLayout(topBar);
     layout->addLayout(presetBar);
-    layout->addWidget(scroll, 1);
+    layout->addLayout(workRow, 1);
     layout->addWidget(addExerciseButton);
 
     // Vereiste 52: useful usage of signals/slots
@@ -80,6 +91,18 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     connect(loadPresetButton, &QPushButton::clicked, this, &WorkoutWidget::onLoadPresetClicked);
     connect(savePresetButton, &QPushButton::clicked, this, &WorkoutWidget::onSavePresetClicked);
     connect(removePresetButton, &QPushButton::clicked, this, &WorkoutWidget::onRemovePresetClicked);
+    connect(bodyPanel, &BodyMapPanel::addExerciseRequested, this, &WorkoutWidget::addExercise);
+    connect(bodyPanel, &BodyMapPanel::muscleShown, this, &WorkoutWidget::muscleShown);
+}
+
+void WorkoutWidget::addExercise(const QString& name)
+{
+    addBlock(name);
+}
+
+void WorkoutWidget::setBodyWeight(double kg)
+{
+    bodyWeightKg = kg;
 }
 
 void WorkoutWidget::setPresets(const std::vector<WorkoutPreset>& newPresets)
@@ -184,6 +207,7 @@ void WorkoutWidget::addBlock(const QString& name, int sets)
         auto* cardio = new CardioBlockWidget(name, treadmill, this);
         cardioBlocks.push_back(cardio);
         blocksLayout->insertWidget(blocksLayout->count() - 1, cardio);
+        connect(cardio, &CardioBlockWidget::changed, this, &WorkoutWidget::updateVolume);
         return;
     }
 
@@ -210,7 +234,9 @@ const ExerciseDefinition* WorkoutWidget::findDefinition(const QString& name) con
     return nullptr;
 }
 
-void WorkoutWidget::onSaveClicked()
+// Maakt van de blokken op het scherm een Workout met alleen de afgevinkte sets en cardio.
+// Wordt gebruikt bij opslaan en om de body map live te kleuren.
+std::shared_ptr<Workout> WorkoutWidget::buildWorkout() const
 {
     // Vereiste 40: 2 useful and correct smart pointers
     // De workout wordt gedeeld met de gebruiker (shared_ptr): het scherm en de gebruiker mogen hem
@@ -250,7 +276,12 @@ void WorkoutWidget::onSaveClicked()
         }
         workout->addExercise(cardio->createExercise(std::make_shared<const ExerciseDefinition>(*found)));
     }
+    return workout;
+}
 
+void WorkoutWidget::onSaveClicked()
+{
+    const std::shared_ptr<Workout> workout = buildWorkout();
     if (workout->getExerciseCount() == 0)
     {
         return;   // lege workout opslaan heeft geen zin
@@ -339,6 +370,7 @@ void WorkoutWidget::updateVolume()
         volume += block->totalVolume();
     }
     volumeLabel->setText(QString("Volume: %1 kg").arg(volume, 0, 'f', 0));
+    bodyMap->showWorkouts({*buildWorkout()}, bodyWeightKg);
     emit statsChanged(timerLabel->text(), volume);
 }
 }

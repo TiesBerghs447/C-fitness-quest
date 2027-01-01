@@ -4,8 +4,13 @@
 #include "MuscleGroup.h"
 #include "StrengthExercise.h"
 #include "ProgressPredictor.h"
+#include "BodyMapPanel.h"
+#include "BodyMapWidget.h"
 
+#include <QCheckBox>
 #include <QComboBox>
+#include <QHBoxLayout>
+#include <QPushButton>
 #include <QHeaderView>
 #include <QLabel>
 #include <QProgressBar>
@@ -42,16 +47,39 @@ StatisticsWidget::StatisticsWidget(QWidget* parent)
     trendTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     trendTable->setSelectionMode(QAbstractItemView::NoSelection);
 
+    // Naast de tabel het 3D-lichaam met knoppen en uitleg over de aangeklikte spier.
+    auto* bodyPanel = new BodyMapPanel(this);
+    bodyPanel->setTitle("Deze periode:");
+    bodyMap = bodyPanel->map();
+    // Vergelijken: een tweede lichaam met de vorige periode, met dezelfde kleurschaal.
+    previousPanel = new BodyMapPanel(this);
+    previousPanel->setTitle("Vorige periode:");
+    previousPanel->hide();
+    compareBox = new QCheckBox("Vergelijk met de vorige periode", this);
+    auto* tableRow = new QHBoxLayout;
+    tableRow->addWidget(table, 3);
+    tableRow->addWidget(bodyPanel, 2);
+    tableRow->addWidget(previousPanel, 2);
+
     auto* layout = new QVBoxLayout(this);
-    layout->addWidget(periodCombo);
+    auto* topRow = new QHBoxLayout;
+    topRow->addWidget(periodCombo, 1);
+    topRow->addWidget(compareBox);
+    layout->addLayout(topRow);
     layout->addWidget(totalsLabel);
-    layout->addWidget(table, 3);
+    layout->addLayout(tableRow, 3);
     layout->addWidget(trendLabel);
     layout->addWidget(trendTable, 2);
 
     // Vereiste 52: useful usage of signals/slots
     // Een andere periode kiezen rekent de statistieken meteen opnieuw uit.
     connect(periodCombo, &QComboBox::currentIndexChanged, this, &StatisticsWidget::refresh);
+    connect(compareBox, &QCheckBox::toggled, this, &StatisticsWidget::refresh);
+    for (BodyMapPanel* panel : {bodyPanel, previousPanel})
+    {
+        connect(panel, &BodyMapPanel::addExerciseRequested, this, &StatisticsWidget::addExerciseRequested);
+        connect(panel, &BodyMapPanel::muscleShown, this, &StatisticsWidget::muscleShown);
+    }
 }
 
 void StatisticsWidget::showUser(const User& user)
@@ -162,6 +190,23 @@ void StatisticsWidget::refresh()
     for (const auto& [group, total] : perGroup)
     {
         maxLoad = std::max(maxLoad, total.load);
+    }
+
+    // Het 3D-lichaam kleurt elke losse spier die in deze periode getraind is. Bij vergelijken
+    // krijgen beide lichamen dezelfde schaal, anders is rood links iets anders dan rood rechts.
+    const bool compare = compareBox->isChecked() && days != -1;
+    compareBox->setEnabled(days != -1);
+    previousPanel->setVisible(compare);
+    if (compare)
+    {
+        const double scale = std::max(BodyMapWidget::maxMuscleLoad(selected, bodyWeightKg),
+                                      BodyMapWidget::maxMuscleLoad(previous, bodyWeightKg));
+        bodyMap->showWorkouts(selected, bodyWeightKg, days, scale);
+        previousPanel->map()->showWorkouts(previous, bodyWeightKg, days, scale);
+    }
+    else
+    {
+        bodyMap->showWorkouts(selected, bodyWeightKg, days);
     }
 
     // Alle spiergroepen tonen, ook de nooit getrainde: die wil je juist zien.

@@ -8,13 +8,17 @@
 #include "MuscleGroup.h"
 #include "Workout.h"
 
+class QCheckBox;
 class QComboBox;
+class QPushButton;
 class QLabel;
 class QTableWidget;
 
 namespace fq
 {
 class User;
+class BodyMapWidget;
+class BodyMapPanel;
 
 // Vereiste 51: useful Qt class (self made)
 // Pagina Statistieken: totalen en de belasting per spiergroep in een gekozen periode, met een
@@ -37,6 +41,8 @@ public:
 
 signals:
     void radarChanged();   // nieuwe radarwaarden, bv. na een andere periode
+    void addExerciseRequested(const QString& name);   // doorgegeven van de body map
+    void muscleShown(const QString& name, int percent, double sets);
 
 private slots:
     void refresh();   // opnieuw rekenen, bv. na een andere periode
@@ -45,6 +51,9 @@ private:
     QComboBox* periodCombo;
     QLabel* totalsLabel;
     QTableWidget* table;
+    BodyMapWidget* bodyMap;   // 3D-lichaam dat kleurt per spier (OpenGL)
+    BodyMapPanel* previousPanel;   // tweede lichaam met de vorige periode, om te vergelijken
+    QCheckBox* compareBox;
     QLabel* trendLabel;
     QTableWidget* trendTable;   // krachttrend per oefening (Eigen-regressie)
 

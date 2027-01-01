@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "ExerciseCategory.h"
 #include "ExerciseDefinition.h"
 
 namespace fq
@@ -19,6 +20,9 @@ public:
     static ExerciseDefinition createInclineBenchPress();
 
     static std::vector<ExerciseDefinition> getAllExercises();
+
+    // De oefeningen van deze soort die de spier het meest gebruiken, beste eerst (hoogstens count).
+    static std::vector<ExerciseDefinition> bestFor(Muscle muscle, ExerciseType type, std::size_t count);
 
 private:
     // Vereiste 35: useful friend function or class
@@ -39,4 +43,4 @@ private:
 };
 }
 
-#endif // EXERCISEDATABASE_H
+#endif // EXERCISEDATABASE_H

@@ -15,6 +15,7 @@ QT_END_NAMESPACE
 
 class QLabel;
 class QStackedWidget;
+class QComboBox;
 class QPushButton;
 
 // Vereiste 36: everything in one or more self-made useful namespace(s)
@@ -60,6 +61,7 @@ private:
     StatisticsWidget* statsPage;
     QWidget* welcomePage;
     QPushButton* logoutButton;
+    QComboBox* themeCombo;   // thema van de app, per gebruiker bewaard
     WorkoutWidget* workoutWidget;
 };
 }
