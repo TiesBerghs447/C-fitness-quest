@@ -8,4 +8,6 @@ SUBDIRS += \
     tests/tst_usermanager/tst_usermanager.pro \
     tests/tst_savemanager/tst_savemanager.pro \
     tests/tst_achievements/tst_achievements.pro \
-    tests/tst_progresspredictor/tst_progresspredictor.pro
+    tests/tst_progresspredictor/tst_progresspredictor.pro \
+    tests/tst_objloader/tst_objloader.pro \
+    tests/tst_theme/tst_theme.pro
