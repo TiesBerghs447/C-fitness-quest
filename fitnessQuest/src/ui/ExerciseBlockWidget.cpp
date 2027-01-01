@@ -40,8 +40,15 @@ ExerciseBlockWidget::ExerciseBlockWidget(const QString& exerciseName, int startS
     restRow->addWidget(restLabel);
     restRow->addStretch();
 
+    auto* removeButton = new QPushButton("Verwijderen", this);
+    auto* titleRow = new QHBoxLayout;
+    titleRow->addWidget(title);
+    titleRow->addStretch();
+    titleRow->addWidget(removeButton);
+    connect(removeButton, &QPushButton::clicked, this, &ExerciseBlockWidget::removeRequested);
+
     auto* layout = new QVBoxLayout(this);
-    layout->addWidget(title);
+    layout->addLayout(titleRow);
     layout->addLayout(restRow);
     layout->addLayout(rowsLayout);
     layout->addWidget(addSetButton);

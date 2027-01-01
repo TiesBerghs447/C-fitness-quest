@@ -6,6 +6,7 @@
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -53,8 +54,15 @@ CardioBlockWidget::CardioBlockWidget(const QString& exerciseName, bool showIncli
     row->addWidget(doneBox);
     row->addStretch();
 
+    auto* removeButton = new QPushButton("Verwijderen", this);
+    auto* titleRow = new QHBoxLayout;
+    titleRow->addWidget(title);
+    titleRow->addStretch();
+    titleRow->addWidget(removeButton);
+    connect(removeButton, &QPushButton::clicked, this, &CardioBlockWidget::removeRequested);
+
     auto* layout = new QVBoxLayout(this);
-    layout->addWidget(title);
+    layout->addLayout(titleRow);
     layout->addLayout(row);
 
     // Vereiste 52: useful usage of signals/slots

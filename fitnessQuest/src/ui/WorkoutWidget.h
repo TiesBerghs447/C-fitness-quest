@@ -43,6 +43,7 @@ public:
 
 public slots:
     void addExercise(const QString& name);   // blok onderaan toevoegen, bv. vanuit de body map
+    void clearWorkout();                     // alle blokken weg en de timer op nul, zonder op te slaan
 
 signals:
     // Het scherm weet niets van gebruikers: het meldt alleen dat er een workout klaar is.
@@ -54,6 +55,7 @@ signals:
 
     // Rustsignalen van de blokken, doorgegeven aan het hoofdvenster
     void workoutStarted();
+    void workoutDiscarded();   // niet-opgeslagen workout weggegooid
     void restStarted(int seconds);
     void restFinished();
 
@@ -66,6 +68,7 @@ signals:
 private slots:
     void onAddExerciseClicked();
     void onSaveClicked();
+    void onDiscardClicked();
     void onStartClicked();
     void onTimerTick();
     void updateVolume();
@@ -74,6 +77,7 @@ private slots:
     void onRemovePresetClicked();
 
 private:
+    void removeBlock(QWidget* block, bool hasDoneWork);   // vraagt eerst bevestiging als er al iets is afgevinkt
     // Geeft nullptr als de naam niet in de lijst staat
     const ExerciseDefinition* findDefinition(const QString& name) const;
     void updateTimerLabel();

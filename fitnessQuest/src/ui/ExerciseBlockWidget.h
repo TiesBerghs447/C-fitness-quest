@@ -34,6 +34,7 @@ public:
 
 signals:
     void changed();                           // er is iets aangepast: andere widgets kunnen verversen
+    void removeRequested();                   // knop "Verwijderen": het workoutscherm haalt het blok weg
     void restStarted(int seconds);
     void restTick(int secondsLeft);
     void restFinished();

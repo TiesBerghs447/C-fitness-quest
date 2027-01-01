@@ -34,6 +34,7 @@ public:
 
 signals:
     void changed();
+    void removeRequested();   // knop "Verwijderen": het workoutscherm haalt het blok weg
 
 private:
     QString name;

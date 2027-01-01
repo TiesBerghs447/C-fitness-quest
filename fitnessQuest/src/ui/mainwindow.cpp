@@ -120,6 +120,8 @@ MainWindow::MainWindow(QWidget *parent)
     sidebarLayout->addWidget(new QLabel("Thema", welcomePage));
     sidebarLayout->addWidget(themeCombo);
     sidebarLayout->addWidget(logoutButton);
+    auto* deleteAccountButton = new QPushButton("Account verwijderen", welcomePage);
+    sidebarLayout->addWidget(deleteAccountButton);
 
     auto* sidebar = new QWidget(welcomePage);
     sidebar->setObjectName("sidebar");   // voor de stylesheet (#sidebar)
@@ -143,6 +145,26 @@ MainWindow::MainWindow(QWidget *parent)
     connect(loginWidget, &LoginWidget::accountCreated, this, &MainWindow::saveUsers);
     connect(logoutButton, &QPushButton::clicked, &userManager, &UserManager::logout);
     connect(workoutWidget, &WorkoutWidget::workoutSaved, this, &MainWindow::onWorkoutSaved);
+    // Account wissen kan niet teruggedraaid worden: eerst waarschuwen, met "Nee" als standaard.
+    connect(deleteAccountButton, &QPushButton::clicked, this, [this] {
+        const User* user = userManager.getCurrentUser();
+        if (user == nullptr)
+        {
+            return;
+        }
+        const QString question = QString("Weet je zeker dat je het account \"%1\" wilt verwijderen?\n\n"
+                                         "Al je workouts, presets, level en achievements worden gewist. "
+                                         "Dit kan niet ongedaan gemaakt worden.")
+                                     .arg(QString::fromStdString(user->getUsername()));
+        if (QMessageBox::warning(this, "Account verwijderen", question,
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        {
+            return;
+        }
+        workoutWidget->clearWorkout();   // anders ziet de volgende gebruiker jouw blokken nog
+        userManager.removeCurrentUser();
+        saveUsers();
+    });
     // Presets horen bij de gebruiker: opslaan of verwijderen, bewaren in users.json en de lijst
     // op het workoutscherm bijwerken.
     connect(workoutWidget, &WorkoutWidget::presetSaved, this, [this](const WorkoutPreset& preset) {
@@ -204,6 +226,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Het TFT-scherm volgt de app: andere pagina of een gestarte workout geeft een ander scherm.
     connect(pages, &QStackedWidget::currentChanged, this, &MainWindow::updateBoardScreen);
     connect(workoutWidget, &WorkoutWidget::workoutStarted, this, &MainWindow::updateBoardScreen);
+    connect(workoutWidget, &WorkoutWidget::workoutDiscarded, this, &MainWindow::updateBoardScreen);
     // Andere periode gekozen terwijl de statistieken openstaan: de radar op het bord bijwerken.
     connect(statsPage, &StatisticsWidget::radarChanged, this, [this] {
         if (pages->currentWidget() == statsPage)

@@ -7,6 +7,8 @@
 #include "ExerciseDatabase.h"
 #include "ExerciseSearchDialog.h"
 
+#include <algorithm>
+
 #include <QComboBox>
 #include <QDate>
 #include <QInputDialog>
@@ -34,6 +36,7 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     startButton = new QPushButton("Start workout", this);
     saveButton = new QPushButton("Workout opslaan", this);
     addExerciseButton = new QPushButton("+ Oefening toevoegen", this);
+    auto* discardButton = new QPushButton("Workout verwijderen", this);
     presetCombo = new QComboBox(this);
     presetCombo->setMinimumWidth(160);
     loadPresetButton = new QPushButton("Preset laden", this);
@@ -65,6 +68,7 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     topBar->addStretch();
     topBar->addWidget(startButton);
     topBar->addWidget(saveButton);
+    topBar->addWidget(discardButton);
 
     // Presets: een opgeslagen lijst oefeningen in één klik als blokken neerzetten
     auto* presetBar = new QHBoxLayout;
@@ -87,6 +91,7 @@ WorkoutWidget::WorkoutWidget(QWidget* parent)
     connect(addExerciseButton, &QPushButton::clicked, this, &WorkoutWidget::onAddExerciseClicked);
     connect(saveButton, &QPushButton::clicked, this, &WorkoutWidget::onSaveClicked);
     connect(startButton, &QPushButton::clicked, this, &WorkoutWidget::onStartClicked);
+    connect(discardButton, &QPushButton::clicked, this, &WorkoutWidget::onDiscardClicked);
     connect(timer, &QTimer::timeout, this, &WorkoutWidget::onTimerTick);
     connect(loadPresetButton, &QPushButton::clicked, this, &WorkoutWidget::onLoadPresetClicked);
     connect(savePresetButton, &QPushButton::clicked, this, &WorkoutWidget::onSavePresetClicked);
@@ -208,6 +213,8 @@ void WorkoutWidget::addBlock(const QString& name, int sets)
         cardioBlocks.push_back(cardio);
         blocksLayout->insertWidget(blocksLayout->count() - 1, cardio);
         connect(cardio, &CardioBlockWidget::changed, this, &WorkoutWidget::updateVolume);
+        connect(cardio, &CardioBlockWidget::removeRequested, this,
+                [this, cardio] { removeBlock(cardio, cardio->isDone()); });
         return;
     }
 
@@ -215,6 +222,8 @@ void WorkoutWidget::addBlock(const QString& name, int sets)
     blocks.push_back(block);
     blocksLayout->insertWidget(blocksLayout->count() - 1, block);
     connect(block, &ExerciseBlockWidget::changed, this, &WorkoutWidget::updateVolume);
+    connect(block, &ExerciseBlockWidget::removeRequested, this,
+            [this, block] { removeBlock(block, !block->completedSets().empty()); });
     // De rustsignalen van het blok geven we door aan buiten het scherm (hoofdvenster, PSoC).
     connect(block, &ExerciseBlockWidget::restStarted, this, &WorkoutWidget::restStarted);
     connect(block, &ExerciseBlockWidget::restFinished, this, &WorkoutWidget::restFinished);
@@ -291,23 +300,66 @@ void WorkoutWidget::onSaveClicked()
     emit workoutSaved(workout);
 
     // Daarna beginnen we met een lege pagina voor de volgende training.
+    clearWorkout();
+}
+
+void WorkoutWidget::clearWorkout()
+{
+    // hide en removeWidget meteen, deleteLater pas daarna: we kunnen midden in een klik van zo'n blok zitten
     for (ExerciseBlockWidget* block : blocks)
     {
+        block->hide();
+        blocksLayout->removeWidget(block);
         block->deleteLater();
     }
     blocks.clear();
     for (CardioBlockWidget* cardio : cardioBlocks)
     {
+        cardio->hide();
+        blocksLayout->removeWidget(cardio);
         cardio->deleteLater();
     }
     cardioBlocks.clear();
-    updateVolume();
 
     // De timer stopt en begint bij de volgende workout weer op nul.
     timer->stop();
     elapsedSeconds = 0;
     updateTimerLabel();
     startButton->setEnabled(true);
+    updateVolume();
+}
+
+void WorkoutWidget::onDiscardClicked()
+{
+    if (blocks.empty() && cardioBlocks.empty() && !timer->isActive())
+    {
+        return;   // er is niets om weg te gooien
+    }
+    if (QMessageBox::question(this, "Workout verwijderen",
+                              "Deze workout is nog niet opgeslagen. Toch verwijderen?",
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    {
+        return;
+    }
+    clearWorkout();
+    emit workoutDiscarded();
+}
+
+void WorkoutWidget::removeBlock(QWidget* block, bool hasDoneWork)
+{
+    if (hasDoneWork
+        && QMessageBox::question(this, "Oefening verwijderen",
+                                 "Je hebt hier al iets afgevinkt. Toch verwijderen?",
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    {
+        return;
+    }
+    blocks.erase(std::remove(blocks.begin(), blocks.end(), block), blocks.end());
+    cardioBlocks.erase(std::remove(cardioBlocks.begin(), cardioBlocks.end(), block), cardioBlocks.end());
+    block->hide();
+    blocksLayout->removeWidget(block);
+    block->deleteLater();
+    updateVolume();
 }
 
 bool WorkoutWidget::isRunning() const
