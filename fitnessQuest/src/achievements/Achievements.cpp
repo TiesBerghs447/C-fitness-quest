@@ -2,6 +2,7 @@
 
 #include "Workout.h"
 #include "StrengthExercise.h"
+#include "CardioExercise.h"
 #include "ExerciseDefinition.h"
 #include "Set.h"
 
@@ -26,6 +27,13 @@ struct Totals
     int stretchSets = 0;
     int weekendWorkouts = 0;
     int bigWorkouts = 0;              // workouts met 5 of meer oefeningen
+    double benchKg = 0.0;             // zwaarste set per hoofdlift, voor onder andere The 1000 Club
+    double squatKg = 0.0;
+    double deadliftKg = 0.0;
+    int pullUpReps = 0;               // pull ups en chin ups samen
+    int pushUpReps = 0;
+    double cardioKm = 0.0;
+    int cardioMinutes = 0;
     std::set<std::string> exercises;  // verschillende oefeningen die ooit gedaan zijn
     std::set<int> categories;         // verschillende spiergroepen/categorieën
 };
@@ -59,6 +67,12 @@ Totals computeTotals(const User& user)
             // dus met dynamic_pointer_cast vragen we tijdens het draaien welk soort oefening het is.
             // Vereiste 46: useful usage of nullptr
             // Is het geen krachtoefening (bijvoorbeeld cardio), dan geeft de cast nullptr en slaan we hem over.
+            if (const auto cardio = std::dynamic_pointer_cast<CardioExercise>(exercise))
+            {
+                totals.cardioKm += cardio->getDistanceKm();
+                totals.cardioMinutes += cardio->getDurationMinutes();
+            }
+
             const auto strength = std::dynamic_pointer_cast<StrengthExercise>(exercise);
             if (strength == nullptr)
             {
@@ -69,12 +83,33 @@ Totals computeTotals(const User& user)
             totals.exercises.insert(strength->getName());
             totals.categories.insert(static_cast<int>(category));
             totals.volumeKg += strength->getTotalVolume(user.getWeight());
+            const std::string name = strength->getName();
 
             for (const Set& set : strength->getSets())
             {
                 ++totals.sets;
                 totals.reps += set.getReps();
                 totals.heaviestKg = std::max(totals.heaviestKg, set.getWeightKg());
+                if (name == "Bench Press")
+                {
+                    totals.benchKg = std::max(totals.benchKg, set.getWeightKg());
+                }
+                else if (name == "Squat")
+                {
+                    totals.squatKg = std::max(totals.squatKg, set.getWeightKg());
+                }
+                else if (name == "Deadlift" || name == "Sumo Deadlift")
+                {
+                    totals.deadliftKg = std::max(totals.deadliftKg, set.getWeightKg());
+                }
+                else if (name == "Pull Up" || name == "Chin Up")
+                {
+                    totals.pullUpReps += set.getReps();
+                }
+                else if (name == "Push Up")
+                {
+                    totals.pushUpReps += set.getReps();
+                }
                 if (category == ExerciseCategory::Physio)
                 {
                     ++totals.physioSets;
@@ -89,6 +124,12 @@ Totals computeTotals(const User& user)
     return totals;
 }
 
+// Gewicht als percentage van het lichaamsgewicht; zonder lichaamsgewicht telt het niet.
+int percentOfBodyWeight(double kg, const User& user)
+{
+    return user.getWeight() > 0.0 ? static_cast<int>(kg * 100.0 / user.getWeight()) : 0;
+}
+
 struct Rule
 {
     std::string name;
@@ -98,7 +139,7 @@ struct Rule
 };
 
 // Vereiste 60: a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
-// Gamification: XP, levels en 25 achievements met voortgang. Ze motiveren om vaker en gevarieerder te
+// Gamification: XP, levels en 39 achievements met voortgang. Ze motiveren om vaker en gevarieerder te
 // trainen; een nieuw achievement geeft een melding in de app en een signaal naar het bord.
 // Vereiste 49: useful usage of a lambda function
 // Elk achievement is een naam, een doel en een lambda die zegt hoe ver de gebruiker is. Een nieuw
@@ -147,7 +188,27 @@ const std::vector<Rule>& rules()
         {"Blessurevrij",   "Voltooi 20 sets fysio-oefeningen",    20, [](const User&, const Totals& t) { return t.physioSets; }},
 
         // Planning
-        {"Weekendstrijder", "Train 10 keer in het weekend",       10, [](const User&, const Totals& t) { return t.weekendWorkouts; }}
+        {"Weekendstrijder", "Train 10 keer in het weekend",       10, [](const User&, const Totals& t) { return t.weekendWorkouts; }},
+
+        // Kracht. 1000 lbs = 454 kg: je zwaarste set squat, bankdrukken en deadlift opgeteld.
+        {"The 1000 Club",  "Squat + bench + deadlift samen 454 kg (1000 lbs)", 454, [](const User&, const Totals& t) { return static_cast<int>(t.squatKg + t.benchKg + t.deadliftKg); }},
+        {"Bench 100",      "Bankdruk 100 kg",                     100, [](const User&, const Totals& t) { return static_cast<int>(t.benchKg); }},
+        {"Squat 140",      "Squat 140 kg",                        140, [](const User&, const Totals& t) { return static_cast<int>(t.squatKg); }},
+        {"Deadlift 180",   "Deadlift 180 kg",                     180, [](const User&, const Totals& t) { return static_cast<int>(t.deadliftKg); }},
+        {"Eigen gewicht",  "Bankdruk 100% van je lichaamsgewicht", 100, [](const User& u, const Totals& t) { return percentOfBodyWeight(t.benchKg, u); }},
+        {"Dubbel gewicht", "Deadlift 200% van je lichaamsgewicht", 200, [](const User& u, const Totals& t) { return percentOfBodyWeight(t.deadliftKg, u); }},
+        {"Optrekkoning",   "Doe 100 pull ups of chin ups",        100, [](const User&, const Totals& t) { return t.pullUpReps; }},
+        {"Push-up machine", "Doe 500 push ups",                   500, [](const User&, const Totals& t) { return t.pushUpReps; }},
+
+        // Cardio
+        {"Marathon",       "Leg in totaal 42 km cardio af",       42,  [](const User&, const Totals& t) { return static_cast<int>(t.cardioKm); }},
+        {"500 km",         "Leg in totaal 500 km cardio af",      500, [](const User&, const Totals& t) { return static_cast<int>(t.cardioKm); }},
+        {"Cardiobeest",    "Doe in totaal 600 minuten cardio",    600, [](const User&, const Totals& t) { return t.cardioMinutes; }},
+
+        // Lange termijn
+        {"1000 ton",       "Til in totaal 1.000.000 kg",          1000000, [](const User&, const Totals& t) { return static_cast<int>(t.volumeKg); }},
+        {"Level 50",       "Bereik level 50",                     50,  [](const User& u, const Totals&) { return u.getLevel(); }},
+        {"100 day streak", "Train 100 dagen op rij",              100, [](const User& u, const Totals&) { return u.getStreak(); }}
     };
     return list;
 }
