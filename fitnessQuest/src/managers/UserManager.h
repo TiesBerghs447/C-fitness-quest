@@ -31,6 +31,7 @@ public:
                       double weight, double height);
     bool login(const std::string& username, const std::string& password);
     void logout();
+    bool removeCurrentUser();   // account definitief wissen en uitloggen; false als niemand is ingelogd
 
     User* findUser(const std::string& username) const;
     User* getCurrentUser() const;
@@ -44,4 +45,4 @@ signals:
 };
 }
 
-#endif // USERMANAGER_H
+#endif // USERMANAGER_H

@@ -1,6 +1,8 @@
 #include "UserManager.h"
 #include "SaveManager.h"
 
+#include <algorithm>
+
 namespace fq
 {
 UserManager::UserManager(QObject* parent)
@@ -78,6 +80,20 @@ void UserManager::logout()
     emit userLoggedOut();
 }
 
+// De unique_ptr uit de vector halen ruimt de User (met al zijn workouts) meteen op.
+bool UserManager::removeCurrentUser()
+{
+    if (currentUser == nullptr)
+    {
+        return false;
+    }
+    users.erase(std::remove_if(users.begin(), users.end(),
+                               [this](const std::unique_ptr<User>& user) { return user.get() == currentUser; }),
+                users.end());
+    logout();   // zet currentUser op nullptr, dus nergens blijft een losse pointer achter
+    return true;
+}
+
 bool UserManager::saveToFile(const QString& filePath) const
 {
     return SaveManager::saveUsers(users, filePath);
@@ -88,4 +104,4 @@ bool UserManager::loadFromFile(const QString& filePath)
     currentUser = nullptr;   // laden maakt users leeg: de oude pointer zou dan ongeldig zijn
     return SaveManager::loadUsers(users, filePath);
 }
-}
+}
