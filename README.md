@@ -4,9 +4,8 @@ Een Qt Widgets-applicatie (C++17) om krachttraining en cardio bij te houden. Je 
 oefeningen, de app berekent calorieën, XP en welke spieren je hebt getraind, en beloont je met levels
 en achievements. Eindopdracht C++.
 
-> **Status (tussentijdse stand):** het domeinmodel, de berekeningen, accounts, opslag en achievements
-> werken en zijn getest met unit tests. De grafische interface is begonnen: er is een werkend inlog- en
-> registreerscherm. Workout invoeren, statistieken en de body map zijn nog in aanbouw.
+> **Status:** accounts, workouts (kracht en cardio), presets, geschiedenis, statistieken met krachttrend,
+> de 3D body map (OpenGL), vier thema's, achievements en de koppeling met het PSoC-bord werken en zijn getest met unit tests.
 
 ## Inhoud
 
@@ -19,6 +18,7 @@ en achievements. Eindopdracht C++.
 7. [Vereisten en waar ze staan](#vereisten-en-waar-ze-staan)
 8. [Git-werkwijze](#git-werkwijze)
 9. [Nog te doen](#nog-te-doen)
+10. [Bronvermelding](#bronvermelding)
 
 ## Functies
 
@@ -33,17 +33,18 @@ en achievements. Eindopdracht C++.
 | Levels, XP en achievements (25 achievements: aantal workouts, level, streak, sets, herhalingen, totaal getild gewicht, 100 kg club, verschillende oefeningen en spiergroepen, stretchen, fysio en weekendtrainingen. Elk met voortgang; pagina `AchievementsWidget` met gehaald/niet gehaald, melding en PSoC-signaal bij een nieuwe) | klaar |
 | Spierstatistieken op een aparte thread (`std::async`) | klaar |
 | Inlog- en registreerscherm (`LoginWidget`) dat de gebruikers bewaart in `users.json`, met welkomstscherm en uitlogknop | klaar |
-| Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan) | klaar |
+| Workout invoeren in de UI (`WorkoutWidget` met een blok per oefening (`ExerciseBlockWidget`): oefening toevoegen via zoeken, sets met gewicht, reps, RPE en vinkje, totaal volume, timer met de duur, XP krijgen na opslaan, 3D-lichaam dat live kleurt met de spieren van je afgevinkte sets) | klaar |
 | 156 oefeningen: 87 krachtoefeningen voor alle spiergroepen en de nek in `ExerciseDatabase`, 26 fysio-oefeningen (knie, heup, schouder, rug, nek, achillespees) en 29 stretches in `RecoveryDatabase` (bij stretches staat "herhalingen" voor seconden), en 14 cardio-oefeningen in `CardioDatabase`. Elke oefening heeft een duidelijke uitleg hoe je hem uitvoert | klaar |
 | Cardio in de workout met een eigen blok (`CardioBlockWidget`): minuten, afstand, gemiddelde hartslag en bij loopbandoefeningen de helling (%). Met afstand en helling rekent de app de calorieën met de ACSM-formule (snelheid en helling), en per procent helling krijg je 10 % meer XP. Wordt opgeslagen als `CardioExercise` en getoond in de geschiedenis | klaar |
-| Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening. Met vinkjes kies je meerdere oefeningen in één keer; ze blijven aangevinkt als je verder zoekt of filtert (`ExerciseSearchDialog`) | klaar |
-| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT, liggend 320 x 240) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, op de achievementspagina de bijna-gehaalde achievements met voortgang, en op de statistiekenpagina een radar met zes assen (rug, borst, core, schouders, armen, benen) voor de gekozen periode tegenover de periode ervoor. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
-| Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar |
-| Geschiedenis: alle workouts (nieuwste eerst) met per workout de oefeningen, elke set, volume, XP en kcal (`HistoryWidget`) | klaar |
+| Oefeningen zoeken op naam, soort (Kracht, standaard; Fysio, Stretchen, Cardio of alles) en spiergroep, met de uitleg van de geselecteerde oefening en een klein 3D-lichaam dat de spieren van die oefening laat oplichten. Met vinkjes kies je meerdere oefeningen in één keer; ze blijven aangevinkt als je verder zoekt of filtert (`ExerciseSearchDialog`) | klaar |
+| Hardware: PSoC 6-bord (CY8CKIT-062-WiFi-BT) met TFT-shield (CY8CKIT-028-TFT, liggend 320 x 240) krijgt commando's via UART (`SerialConnection`). Het scherm volgt de app: "Inloggen" met een draaiend laadsymbool, "Welkom, naam" met level, tijdens een workout duur, totaal volume en de rusttimer met balk, op de achievementspagina de bijna-gehaalde achievements met voortgang, en op de statistiekenpagina een radar met zes assen (rug, borst, core, schouders, armen, benen) voor de gekozen periode tegenover de periode ervoor. Klik je op de body map een spier aan, dan toont het bord 8 seconden de naam, het percentage met een gekleurde balk en het aantal sets. Draait de app niet (geen hartslag `PING` in 5 seconden, of `BYE` bij afsluiten), dan toont het bord "Niet gestart". Wordt het bord pas later aangesloten, dan verbindt de app vanzelf. De LED knippert tijdens de rust en bij een level-up of achievement (`fitnessQuestPSoC/`) | klaar |
+| Dashboard met zijbalk (Dashboard, Workout, Geschiedenis, Statistieken, Achievements; de knop van de open pagina licht op), level, XP-balk en laatste workouts (`DashboardWidget`) | klaar |
+| Vier thema's, te kiezen onderaan de zijbalk en bewaard per gebruiker in `users.json`: Donker blauw, Donker sport (zwart met oranje), Licht (wit met groen) en Glas (glasmorfisme: halfdoorzichtige kaarten met een lichte rand op een paars-blauw verloop). Elk thema is één Qt-stylesheet voor de hele app met ronde knoppen en kaarten, en geeft de body map een passende achtergrond (`Theme`) | klaar |
+| Geschiedenis: zelf een periode kiezen (van/tot met kalender), de workouts uit die periode (nieuwste eerst) met per workout de oefeningen, elke set, volume, XP en kcal, en een 3D-lichaam met de spieren van de hele periode of van de gekozen workout (`HistoryWidget`) | klaar |
 | Statistieken: totalen en belasting per spiergroep voor 7 dagen, 30 dagen of alles, met een balk en de datum van de laatste training. Rekent op een aparte thread (`StatisticsWidget`, `Statistics`) | klaar |
 | Krachttrend per oefening op de statistiekenpagina: geschatte 1RM nu, stijging per week en voorspelling over 4 weken, met lineaire regressie (kleinste kwadraten) via de externe library Eigen (`ProgressPredictor`) | klaar |
 | Presets: de oefeningen op het workoutscherm opslaan als sjabloon (bv. "Push") en later met "Preset laden" als blokken neerzetten (met evenveel lege sets als toen), overschrijven of verwijderen. Bij "Start workout" op een leeg scherm kies je meteen een preset of een lege workout. Bewaard per gebruiker in `users.json` (`WorkoutPreset`) | klaar |
-| Body map in de UI | gepland |
+| 3D body map op de workout-, geschiedenis- en statistiekenpagina (OpenGL): een anatomisch lichaam (spieren en skelet) waarin elke losse spier uit de database (47 spieren, bv. voorste deltaspier, lange kop van de triceps, vastus lateralis) apart kleurt van blauw (niet getraind) via geel naar rood (meest getraind) in de gekozen periode. Slepen om te draaien, scrollen om te zoomen, knoppen Voor, Achter en Heel lichaam. Klik op een spier: de camera zoomt er vloeiend op in, de rest wordt donker, en eronder staat hoeveel je hem trainde, een advies (meer sets, of rust) de sets per week tegenover de richtlijn van 10 tot 20, wanneer je hem het laatst trainde, en de 4 krachtoefeningen die hem het meest gebruiken plus een stretch. Met + zet je zo'n oefening meteen als blok in je workout (`BodyMapPanel`, `MuscleAdvice`). Verder: knop Herstel (rood = vandaag getraind, groen = na 3 dagen hersteld), een waarschuwing als spieren scheef getraind zijn (borst/rug, voorste/achterste delta, quadriceps/hamstrings, biceps/triceps), op de statistiekenpagina de vorige periode als tweede lichaam met dezelfde kleurschaal, en Opslaan als PNG. Belichting (Blinn-Phong, tegenlicht en randlicht) in eigen shaders, een achtergrond met verloop en lichtvlek en een zachte schaduw onder de voeten (`scene.vert`/`scene.frag`, getekend zonder hoekpunten via `gl_VertexID`), een legenda met kleurbalk, bij een gekozen spier een pulserende gloed met de rest als hologram (screen-door transparency met een Bayer-patroon in de shader), anti-aliasing, model uit een OBJ-bestand met één object per `Muscle`-waarde, plus `Bone` en `Other` (`BodyMapWidget`, `ObjLoader`). Bron van het model: zie Bronvermelding | klaar |
 | Aanbevelingen voor de volgende training | gepland |
 
 ## Bouwen vanaf nul (build manual)
@@ -55,7 +56,7 @@ Het project is te bouwen op een schone pc met alleen Qt.
 - **Qt 6.11.3** met de kit **llvm-mingw 64-bit** (Windows) en de module **Qt Serial Port**, geïnstalleerd via de
   Qt Online Installer. Kies bij het installeren: *Qt 6.11.3 → llvm-mingw 64-bit* en onder *Additional Libraries*
   *Qt Serial Port*, en onder *Developer and Designer Tools* de *llvm-mingw*-compiler en *Qt Creator*.
-  De app gebruikt `QT += serialport`. Zonder bord aangesloten werkt de app gewoon.
+  De app gebruikt `QT += widgets serialport openglwidgets`. OpenGL Widgets zit standaard bij Qt, daarvoor hoef je niets extra te kiezen. Zonder bord aangesloten werkt de app gewoon.
 - **ModusToolbox** (alleen om de firmware in `fitnessQuestPSoC/` op het PSoC-bord te zetten). Open het project, kies
   *Library Manager → Update* (of `make getlibs`) zodat `emwin`, `CY8CKIT-028-TFT` en `retarget-io` worden opgehaald, en programmeer het bord.
 - **Eigen 3.4.0** (externe C++-library voor lineaire algebra) zit al in `fitnessQuest/third_party/eigen/`. Het is alleen headers,
@@ -103,11 +104,13 @@ Elke test is een eigen project in `tests/` (Qt Test). Draai ze via `fitnessQuest
 |---|---|
 | `tst_set` | volume, volume met lichaamsgewicht, Epley 1RM, uitzondering bij negatief gewicht, RPE-begrenzing en `==` |
 | `tst_muscleprogress` | optellen van belasting en laatst-getraind-datum |
-| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, en dat een helling meer calorieën en XP geeft |
+| `tst_statistics` | spierbelasting over workouts en oefeningen, dat de thread-versie hetzelfde uitrekent, dat elke spier bij de juiste spiergroep hoort, dat elke spiergroep een radaras heeft, dat een helling meer calorieën en XP geeft, dat de beste oefeningen voor een spier op volgorde staan, dat elke spier minstens één krachtoefening heeft, gewogen sets per spier, de balans-waarschuwing en de uitleg met links om een oefening toe te voegen |
 | `tst_user` | wachtwoord hashen en controleren, account terugladen, preset met dezelfde naam overschrijven en verwijderen, streak telt mee met workouts op opeenvolgende dagen (issue #1) |
 | `tst_usermanager` | registreren, inloggen, uitloggen en de signalen daarbij |
-| `tst_savemanager` | opslaan en laden (de opgeslagen streak blijft staan, ook met workouts erbij), ontbrekend bestand, kapot bestand (uitzondering), een beschadigd bestand wordt bewaard als back-up (issue #3), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets |
+| `tst_savemanager` | opslaan en laden (de opgeslagen streak blijft staan, ook met workouts erbij), ontbrekend bestand, kapot bestand (uitzondering), een beschadigd bestand wordt bewaard als back-up (issue #3), workouts terugladen (roundtrip), cardio terugladen met duur, afstand, hartslag en helling, presets terugladen in dezelfde volgorde met het aantal sets, en het gekozen thema per gebruiker |
 | `tst_achievements` | wanneer een achievement wordt ontgrendeld, dat `getAll` ook de niet gehaalde met de juiste status geeft, en dat een set van 100 kg "100 kg club" ontgrendelt |
+| `tst_objloader` | OBJ-lader van de body map: vierkant wordt 2 driehoeken, objecten met dezelfde naam samenvoegen, normaal zelf berekenen, foute index en ontbrekend bestand geven een exception, het meegeleverde model heeft een object voor elk van de 47 spieren en het skelet |
+| `tst_theme` | elke themanaam in `users.json` geeft hetzelfde thema terug, een onbekende of lege naam geeft het standaardthema, geen stylesheet heeft nog een `@kleur` over, en `apply` zet het thema en de body map-kleuren |
 | `tst_progresspredictor` | lineaire regressie met Eigen (exacte lijn, kleinste kwadraten, alle punten op één dag) en de 1RM-voorspelling per oefening |
 
 ## Projectstructuur
@@ -119,11 +122,12 @@ C-fitness-quest/              root van de repository (README.md, .gitignore)
     ├── fitnessQuestAll.pro   app + alle tests
     ├── main.cpp              start alleen de QApplication en het hoofdvenster
     ├── src/
-    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ProgressPredictor, WorkoutPreset, ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
+    │   ├── models/           gegevens: Set, Workout, User, ExerciseDefinition, Statistics, Utils (template), ProgressPredictor, WorkoutPreset, ObjLoader, MuscleAdvice, ExerciseDatabase, RecoveryDatabase, CardioDatabase, ...
     │   ├── exercises/        Exercise (abstract), StrengthExercise, CardioExercise
     │   ├── managers/         UserManager, SaveManager, SerialConnection (UART naar het PSoC-bord)
     │   ├── achievements/     Achievements
-    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, AchievementsWidget, HistoryWidget, StatisticsWidget, WorkoutWidget, ExerciseBlockWidget, CardioBlockWidget, ExerciseSearchDialog
+    │   └── ui/               MainWindow, LoginWidget, DashboardWidget, AchievementsWidget, HistoryWidget, StatisticsWidget, BodyMapWidget (OpenGL), BodyMapPanel (lichaam met uitleg), Theme (stylesheets), WorkoutWidget, ExerciseBlockWidget, CardioBlockWidget, ExerciseSearchDialog
+    ├── resources/            resources.qrc met de shaders (body.vert/.frag voor het lichaam, scene.vert/.frag voor achtergrond en schaduw) en het 3D-model (models/body.obj)
     ├── tests/                één Qt Test-project per onderdeel
     └── third_party/eigen/    Eigen 3.4.0 (alleen headers, MPL2-licentie), gebruikt door ProgressPredictor
 
@@ -238,6 +242,60 @@ classDiagram
     Achievements ..> User : leest
     Set ..> Utils : gebruikt
     MainWindow ..> UserManager : gebruikt
+    class BodyMapWidget {
+        <<QOpenGLWidget>>
+        -vector~Part~ parts
+        -QOpenGLShaderProgram program
+        -map~Muscle,double~ muscleLoads
+        +setMuscleLoads(map)
+        +showWorkouts(vector~Workout~, double)
+        +focusMuscle(Muscle)
+        +clearFocus()
+        +showFront()
+        +showBack()
+        #initializeGL()
+        #paintGL()
+    }
+    class ObjLoader {
+        +load(QString)$ map~string,Mesh~
+        +parse(QString)$ map~string,Mesh~
+    }
+    class Mesh {
+        +vector~float~ vertices
+        +vertexCount() int
+    }
+    class BodyMapPanel {
+        <<QWidget>>
+        +map() BodyMapWidget*
+        +setTitle(QString)
+        +setShowBalance(bool)
+        addExerciseRequested(QString) signal
+        muscleShown(QString, int, double) signal
+    }
+    class Theme {
+        +names()$ QStringList
+        +key(Id)$ QString
+        +fromKey(QString)$ Id
+        +apply(Id)$
+        +styleSheet(Id)$ QString
+        +bodyMapColors()$ BodyMapColors
+        -currentId()$ Id&
+    }
+    MainWindow ..> Theme : kiest thema
+    BodyMapWidget ..> Theme : achtergrond
+    class MuscleAdvice {
+        +weightedSets(vector~Workout~)$ map~Muscle,double~
+        +balanceWarnings(map)$ QStringList
+        +html(Muscle, MuscleInfo, double, QDate)$ QString
+    }
+    BodyMapPanel ..> MuscleAdvice : uitleg en balans
+    BodyMapPanel *-- BodyMapWidget : bevat
+    StatisticsWidget *-- BodyMapPanel : toont
+    WorkoutWidget *-- BodyMapPanel : toont
+    HistoryWidget *-- BodyMapPanel : toont
+    BodyMapPanel ..> ExerciseDatabase : beste oefeningen
+    BodyMapWidget ..> ObjLoader : laadt model
+    ObjLoader ..> Mesh : maakt
 ```
 
 ## Ontwerpkeuzes
@@ -272,7 +330,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 7, 8, 9 Basisklasse, abstract, virtual | `Exercise.h` |
 | 10 Geen OOP-fouten | zie hele project; virtuele destructor, geen publieke velden |
 | 11 Schone main | `main.cpp` maakt alleen `QApplication` en `MainWindow` aan en start de event loop; alle logica zit in klassen |
-| 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h`, `SaveManager.cpp` (hulpfuncties in naamloze namespace) |
+| 12 Geen globals, wel statics | `User.h` (`hashPassword`), `StrengthExercise.h` (`MET`), `SaveManager.h`, `SaveManager.cpp` (hulpfuncties in naamloze namespace), `Theme.cpp` (`currentId()`: het gekozen thema als static in een functie in plaats van een globale variabele) |
 | 13 Include guards | alle headers |
 | 14 Uniforme codestijl | camelCase voor functies en variabelen, PascalCase voor klassen, één klasse per header/cpp-paar, commentaar boven functies en bij elke vereiste |
 | 15 Aparte headers | elke klasse heeft een eigen `.h` en `.cpp` in `src/` (header-only: `WorkoutPreset.h`, `MuscleGroup.h`, `ExerciseCategory.h`) |
@@ -289,7 +347,7 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 28 `this` | `Set.cpp`, `User.h` |
 | 29, 31, 32 Memberfunctie, -variabele, getters/setters | `Set`, `MuscleProgress`, `User` |
 | 30 Default values | `Set.h`, `MuscleProgress.h`, `CardioExercise.h`, `ExerciseBlockWidget.h` (`startSets = 1`) |
-| 33 Inline | `Set.h`, `ExerciseCategory.h` (`typeOf`), `MuscleGroup.h` (`groupOf`) |
+| 33 Inline | `Set.h`, `ExerciseCategory.h` (`typeOf`), `MuscleGroup.h` (`groupOf`), `User.h` (`getTheme`, `setTheme`) |
 | 34 Template | `Utils.h` (`clampValue`, gebruikt in `Set.cpp`) |
 | 35 Friend | `Set.h` (`operator==`), `ExerciseDatabase.h` (`friend class RecoveryDatabase` en `CardioDatabase` voor de hulpfunctie `make()`) |
 | 36 Namespaces | alles in `fq` |
@@ -301,19 +359,20 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 | 44 String class | `User.h` |
 | 45 Container | `StrengthExercise.h`, `Statistics.cpp`, `Achievements.cpp`, `WorkoutWidget.h` (`vector<ExerciseDefinition>`) |
 | 46 `nullptr` | `UserManager.cpp`, `mainwindow.cpp` (`onWorkoutSaved`), `Achievements.cpp` |
-| 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten) |
-| 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen) |
+| 47 File-I/O | `SaveManager.cpp`, `mainwindow.cpp` (laden bij starten), `ObjLoader.cpp` (3D-model lezen), `BodyMapPanel.cpp` (body map opslaan als PNG) |
+| 48 Exceptions | `Set.cpp`, `SaveManager.cpp`, `mainwindow.cpp` (opvangen), `ObjLoader.cpp` en `BodyMapWidget.cpp` (kapot of ontbrekend model) |
 | 49 Lambda | `Achievements.cpp`, `User.cpp` (`find_if` en `remove_if` voor presets), `StatisticsWidget.cpp` |
-| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h`, `CardioBlockWidget.h` |
+| 51 Eigen Qt-klasse | `UserManager.h`, `LoginWidget.h`, `WorkoutWidget.h`, `ExerciseSearchDialog.h`, `DashboardWidget.h`, `ExerciseBlockWidget.h`, `AchievementsWidget.h`, `HistoryWidget.h`, `StatisticsWidget.h`, `CardioBlockWidget.h`, `BodyMapWidget.h`, `BodyMapPanel.h` |
 | 50 Threads | `Statistics.cpp` (`calculateMuscleProgressAsync`), gebruikt in `StatisticsWidget.cpp` |
-| 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `mainwindow.cpp` |
-| 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM`, `SCREEN ACHIEVEMENTS`, `RADAR` en `SCREEN STATS`; verder `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent zes schermen op de TFT (ook "Niet gestart" en de radar met `GUI_FillPolygon`) zonder flikkeren en laat de LED knipperen) |
-| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en categorie, met uitleg per oefening), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts), `AchievementsWidget.cpp` (alle achievements met status), `HistoryWidget.cpp` (workoutgeschiedenis met details), `StatisticsWidget.cpp` (belasting per spiergroep per periode) |
+| 52 Signals/slots | `UserManager.cpp`, `LoginWidget.cpp`, `WorkoutWidget.cpp` (`workoutSaved`), `ExerciseSearchDialog.cpp` (zoeken en filteren), `BodyMapPanel.cpp` (spier aanklikken geeft uitleg, + voegt een oefening toe), `mainwindow.cpp` |
+| 59 Hardware | `mainwindow.cpp` (`updateBoardScreen` stuurt `SCREEN LOGIN`, `WELCOME`, `SCREEN WORKOUT`, `ACHITEM`, `SCREEN ACHIEVEMENTS`, `RADAR` en `SCREEN STATS`; verder `MUSCLE` bij een aangeklikte spier, `REST n`, `REST_DONE`, `LEVELUP`, `ACHIEVEMENT`, elke seconde `STATS` en elke 2 seconden `PING`), `SerialConnection.cpp` (UART, 115200 baud, zoekt het KitProg-bord, stuurt `BYE` bij afsluiten), `fitnessQuestPSoC/fitnessQuest/main.c` (leest de commando's, tekent zeven schermen op de TFT (ook "Niet gestart" en de radar met `GUI_FillPolygon`) zonder flikkeren en laat de LED knipperen) |
+| 56 Zinvolle GUI | `LoginWidget.cpp` (inloggen en account maken), `WorkoutWidget.cpp` en `ExerciseBlockWidget.cpp` (workout invoeren met blokken per oefening), `ExerciseSearchDialog.cpp` (zoeken op naam en categorie, met uitleg per oefening), `mainwindow.cpp` (zijbalk met pagina's en uitlogknop), `DashboardWidget.cpp` (level, XP-balk, statistieken, laatste workouts), `AchievementsWidget.cpp` (alle achievements met status), `HistoryWidget.cpp` (workoutgeschiedenis met eigen periode, details en body map), `StatisticsWidget.cpp` (belasting per spiergroep per periode) |
 | 53 Unit tests | `tests/` |
 | 54 Bug ticket opgelost | issue #1 (streak bleef 0), opgelost op branch `issue-1-streak` in `User.cpp` (`addWorkout`) en `SaveManager.cpp`, commit met `Fixes #1`. Ook issue #3 (beschadigd users.json werd overschreven), opgelost op branch `issue-3-damaged-file` in `SaveManager.cpp` (`backupDamagedFile`) en `mainwindow.cpp`, commit met `Fixes #3` |
 | 55 Bug ticket gemeld bij een ander project | [QuintenG99/MidicontrollerSimulator#3](https://github.com/QuintenG99/MidicontrollerSimulator/issues/3): het project bouwt niet op Linux en macOS, omdat `#include "sim_buttonstate.h"` en `#include "command.h"` andere hoofdletters gebruiken dan de bestanden `Sim_ButtonState.h` en `Command.h` |
+| 57 OpenGL | `BodyMapWidget.h/.cpp` (`QOpenGLWidget` met VAO/VBO per spier (47), eigen camera, color picking met een framebuffer), `resources/shaders/body.vert` en `body.frag` (Blinn-Phong-belichting), `ObjLoader.cpp` (3D-model), `main.cpp` (OpenGL 3.3 Core + 4x anti-aliasing) |
 | 58 Externe library | `ProgressPredictor.cpp` (Eigen: QR-ontbinding voor de kleinste-kwadratenlijn door je 1RM per dag), `third_party/eigen/` |
-| 60 Nice extra | 1. **TFT-dashboard op de PSoC**: zes schermen liggend (320 x 240) zonder flikkeren, spinnenweb-radar van de spiergroepen (deze periode tegenover de vorige) en "Niet gestart" na 5 s zonder `PING` (`fitnessQuestPSoC/fitnessQuest/main.c` `drawStatsScreen`, `mainwindow.cpp` `updateBoardScreen`). 2. **Gamification**: XP, levels en 25 achievements met voortgang, melding en signaal naar het bord (`Achievements.cpp`). 3. **Oefeningendatabase en sportwetenschap**: 156 oefeningen met stapsgewijze uitleg (kracht, fysio, stretches, cardio) en calorieën met MET-waarden en de ACSM-formule met helling (`ExerciseDatabase.cpp`, `CardioExercise.cpp`) |
+| 60 Nice extra | 1. **TFT-dashboard op de PSoC**: zeven schermen liggend (320 x 240) zonder flikkeren, spinnenweb-radar van de spiergroepen (deze periode tegenover de vorige) en "Niet gestart" na 5 s zonder `PING` (`fitnessQuestPSoC/fitnessQuest/main.c` `drawStatsScreen`, `mainwindow.cpp` `updateBoardScreen`). 2. **Gamification**: XP, levels en 25 achievements met voortgang, melding en signaal naar het bord (`Achievements.cpp`). 3. **Oefeningendatabase en sportwetenschap**: 156 oefeningen met stapsgewijze uitleg (kracht, fysio, stretches, cardio) en calorieën met MET-waarden en de ACSM-formule met helling (`ExerciseDatabase.cpp`, `CardioExercise.cpp`) |
 
 ## Git-werkwijze
 
@@ -323,6 +382,11 @@ Zoek in de code met Ctrl+F op `Vereiste X`.
 
 ## Nog te doen
 
-- Grafische interface: body map (inloggen, workout invoeren, geschiedenis en statistieken zijn klaar).
 - Aanbevelingen voor de volgende training (`RecommendationEngine`).
-- OpenGL (57), zie vereistenlijst.
+
+## Bronvermelding
+
+Het 3D-model `resources/models/body.obj` is afgeleid van [Ecorche](https://github.com/Charleeh/ecorche) (CC BY-SA 4.0),
+dat zelf gebaseerd is op [BodyParts3D](https://lifesciencedb.jp/bp3d/) (© DBCLS, CC BY 4.0) en
+[Z-Anatomy](https://www.z-anatomy.com/) (CC BY-SA 4.0). Voor deze app is het model vereenvoudigd (ongeveer 130 000 driehoeken)
+en zijn de spieren per `Muscle`-waarde gegroepeerd. Het afgeleide model valt onder dezelfde licentie, CC BY-SA 4.0.

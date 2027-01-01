@@ -12,6 +12,8 @@
 //   RADAR dagen n1..n6 v1..v6  radar per spiergroep (0-100): rug, borst, core, schouders, armen,
 //                          benen; eerst deze periode, dan de vorige. Dagen 0 = alles.
 //   SCREEN STATS           de radar tonen
+//   MUSCLE pct sets naam   aangeklikte spier op de body map, 8 seconden, daarna terug naar het
+//                          vorige scherm. Bijvoorbeeld "MUSCLE 67 12 Triceps, lange kop"
 
 #include "cyhal.h"
 #include "cybsp.h"
@@ -25,7 +27,7 @@
 #include <string.h>
 
 typedef enum { LED_IDLE, LED_REST, LED_DONE, LED_LEVELUP, LED_ACHIEVEMENT } led_mode_t;
-typedef enum { SCREEN_LOGIN, SCREEN_WELCOME, SCREEN_WORKOUT, SCREEN_ACHIEVEMENTS, SCREEN_STATS } screen_t;
+typedef enum { SCREEN_LOGIN, SCREEN_WELCOME, SCREEN_WORKOUT, SCREEN_ACHIEVEMENTS, SCREEN_STATS, SCREEN_MUSCLE } screen_t;
 
 #define MAX_ITEMS 3
 #define RADAR_AXES 6
@@ -54,6 +56,12 @@ static bool screenDirty = true;   // hele scherm opnieuw opbouwen
 
 static char userName[24] = "";
 static int userLevel = 1;
+
+static char muscleLabel[32] = "";
+static int musclePercent = 0;
+static int muscleSets = 0;
+static uint32_t muscleMs = 0;               // ms dat het spierscherm nog blijft staan
+static screen_t screenBeforeMuscle = SCREEN_LOGIN;
 
 static char duration[16] = "00:00:00";
 static long volumeKg = 0;
@@ -450,6 +458,32 @@ static void drawStatsScreen(void)
     }
 }
 
+// ---------- scherm: aangeklikte spier ----------
+
+#define MUSCLE_SHOW_MS 8000
+
+// Naam, belasting als groot getal met een gekleurde balk (blauw, geel, rood zoals de body map)
+// en het aantal sets.
+static void drawMuscleScreen(void)
+{
+    char buf[24];
+    GUI_COLOR color = musclePercent < 35 ? 0x3366CC : musclePercent < 70 ? 0xF2CC33 : 0xE6331A;
+
+    drawHeader("SPIER");
+    drawCentered(muscleLabel, 50, GUI_WHITE, &GUI_Font24B_ASCII);
+
+    snprintf(buf, sizeof(buf), "%d %%", musclePercent);
+    drawCentered(buf, 86, color, &GUI_Font32B_ASCII);
+
+    GUI_SetColor(GUI_DARKGRAY);
+    GUI_FillRect(14, 132, 305, 150);
+    GUI_SetColor(color);
+    GUI_FillRect(14, 132, 14 + 291 * musclePercent / 100, 150);
+
+    snprintf(buf, sizeof(buf), "ongeveer %d sets", muscleSets);
+    drawCentered(buf, 166, GUI_GRAY, &GUI_Font16_ASCII);
+}
+
 // ---------- melding onderaan (op elk scherm) ----------
 
 static void drawMessage(void)
@@ -472,6 +506,7 @@ static void showMessage(const char *text)
 
 static void switchScreen(screen_t next)
 {
+    if (next != SCREEN_MUSCLE) muscleMs = 0;   // de app kiest een ander scherm: spier niet meer tonen
     screen = next;
     screenDirty = true;
 }
@@ -535,6 +570,21 @@ static void handle(const char *line)
             userLevel = level;
             strcpy(userName, name);
             switchScreen(SCREEN_WELCOME);
+        }
+        return;
+    }
+    if (strncmp(line, "MUSCLE ", 7) == 0)
+    {
+        int pct, sets;
+        char name[32];
+        if (sscanf(line + 7, "%d %d %31[^\n]", &pct, &sets, name) == 3)
+        {
+            musclePercent = pct < 0 ? 0 : pct > 100 ? 100 : pct;
+            muscleSets = sets;
+            strcpy(muscleLabel, name);
+            if (screen != SCREEN_MUSCLE) screenBeforeMuscle = screen;
+            switchScreen(SCREEN_MUSCLE);
+            muscleMs = MUSCLE_SHOW_MS;
         }
         return;
     }
@@ -633,6 +683,7 @@ int main(void)
             case SCREEN_WORKOUT:      drawWorkoutScreen(); break;
             case SCREEN_ACHIEVEMENTS: drawAchievementsScreen(); break;
             case SCREEN_STATS:        drawStatsScreen(); break;
+            case SCREEN_MUSCLE:       drawMuscleScreen(); break;
             }
             screenDirty = false;
             messageDirty = true;
@@ -643,6 +694,7 @@ int main(void)
         else if (screen == SCREEN_WORKOUT) { updateStats(); updateRest(); }
 
         if (messageDirty) { drawMessage(); messageDirty = false; }
+        if (muscleMs > 0 && --muscleMs == 0 && screen == SCREEN_MUSCLE) switchScreen(screenBeforeMuscle);
         if (messageMs > 0 && --messageMs == 0) { message[0] = '\0'; messageDirty = true; }
 
         cyhal_system_delay_ms(1);

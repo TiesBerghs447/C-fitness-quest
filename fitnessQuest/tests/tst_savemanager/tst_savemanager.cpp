@@ -20,6 +20,7 @@ private slots:
     void savedWorkoutsComeBackAfterLoading();
     void savedCardioComesBackAfterLoading();
     void savedPresetsComeBackAfterLoading();
+    void savedThemeComesBackAfterLoading();
 };
 
 // Opslaan en daarna laden moet dezelfde gebruiker teruggeven, en het wachtwoord moet nog werken.
@@ -183,6 +184,24 @@ void TstSaveManager::savedPresetsComeBackAfterLoading()
     QCOMPARE(presets[1].getName(), std::string("Benen"));
 }
 
+// Het gekozen thema hoort bij de gebruiker en moet na opnieuw opstarten terug zijn.
+void TstSaveManager::savedThemeComesBackAfterLoading()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("users.json");
+
+    std::vector<std::unique_ptr<fq::User>> original;
+    original.push_back(std::make_unique<fq::User>("ties", "geheim", 80.0, 180.0));
+    original.push_back(std::make_unique<fq::User>("joppe", "geheim", 75.0, 178.0));
+    original[0]->setTheme("glass");
+    QVERIFY(fq::SaveManager::saveUsers(original, path));
+
+    std::vector<std::unique_ptr<fq::User>> loaded;
+    QVERIFY(fq::SaveManager::loadUsers(loaded, path));
+    QCOMPARE(loaded[0]->getTheme(), std::string("glass"));
+    QCOMPARE(loaded[1]->getTheme(), std::string(""));   // niets gekozen: standaardthema
+}
+
 // Issue #3: een beschadigd bestand moet een nieuwe naam krijgen, zodat opslaan het niet overschrijft.
 void TstSaveManager::damagedFileIsKeptAsBackup()
 {
@@ -205,4 +224,4 @@ void TstSaveManager::damagedFileIsKeptAsBackup()
 }
 
 QTEST_APPLESS_MAIN(TstSaveManager)
-#include "tst_savemanager.moc"
+#include "tst_savemanager.moc"

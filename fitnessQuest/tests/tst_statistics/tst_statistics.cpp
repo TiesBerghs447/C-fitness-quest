@@ -7,6 +7,8 @@
 #include "CardioExercise.h"
 #include "ExerciseDefinition.h"
 #include "MuscleGroup.h"
+#include "ExerciseDatabase.h"
+#include "MuscleAdvice.h"
 
 class TstStatistics : public QObject
 {
@@ -18,6 +20,11 @@ private slots:
     void everyMuscleBelongsToTheRightGroup();
     void everyGroupHasARadarAxis();
     void inclineBurnsMoreCaloriesAndGivesMoreXP();
+    void bestExercisesAreSortedByActivation();
+    void everyMuscleHasAStrengthExercise();
+    void setsCountForMusclesByShare();
+    void balanceWarnsOnlyWhenLopsided();
+    void adviceLinksExercisesToAdd();
 };
 
 void TstStatistics::noWorkoutsGivesEmptyResult()
@@ -111,6 +118,79 @@ void TstStatistics::inclineBurnsMoreCaloriesAndGivesMoreXP()
     QVERIFY(qAbs(uphill.calculateCalories(80.0) - 613.0) < 2.0);
     QCOMPARE(flat.calculateXP(80.0), 100);
     QCOMPARE(uphill.calculateXP(80.0), 200);
+}
+
+// De uitleg bij een aangeklikte spier toont de oefeningen die hem het meest gebruiken, beste eerst.
+void TstStatistics::bestExercisesAreSortedByActivation()
+{
+    const auto best = fq::ExerciseDatabase::bestFor(fq::Muscle::MiddleChest, fq::ExerciseType::Strength, 4);
+    QCOMPARE(best.size(), std::size_t(4));
+    for (std::size_t i = 0; i + 1 < best.size(); ++i)
+    {
+        QVERIFY(best[i].getMuscleActivation().at(fq::Muscle::MiddleChest)
+                >= best[i + 1].getMuscleActivation().at(fq::Muscle::MiddleChest));
+        QVERIFY(fq::typeOf(best[i].getCategory()) == fq::ExerciseType::Strength);
+    }
+}
+
+// Elke spier op de body map moet minstens één krachtoefening als advies kunnen geven.
+void TstStatistics::everyMuscleHasAStrengthExercise()
+{
+    for (const fq::Muscle muscle : fq::AllMuscles)
+    {
+        QVERIFY2(!fq::ExerciseDatabase::bestFor(muscle, fq::ExerciseType::Strength, 1).empty(), fq::muscleKey(muscle));
+    }
+}
+
+// 3 sets bankdrukken: 3 sets voor de borst (grootste spier), 1,5 voor de triceps (half zo veel).
+void TstStatistics::setsCountForMusclesByShare()
+{
+    auto def = std::make_shared<fq::ExerciseDefinition>(
+        "Bench Press", fq::ExerciseCategory::Chest, false, 0.0, true, "barbell", "test");
+    def->addMuscleActivation(fq::Muscle::MiddleChest, 0.6);
+    def->addMuscleActivation(fq::Muscle::TricepsLateralHead, 0.3);
+    auto exercise = std::make_shared<fq::StrengthExercise>(def);
+    for (int i = 0; i < 3; ++i)
+    {
+        exercise->addSet(fq::Set(80.0, 8));
+    }
+    fq::Workout workout(QDate(2026, 12, 1));
+    workout.addExercise(exercise);
+
+    const auto sets = fq::MuscleAdvice::weightedSets({workout});
+    QCOMPARE(sets.at(fq::Muscle::MiddleChest), 3.0);
+    QCOMPARE(sets.at(fq::Muscle::TricepsLateralHead), 1.5);
+}
+
+// Borst 2x zo veel als rug geeft een waarschuwing, 1,2x niet. Niets getraind: geen waarschuwing.
+void TstStatistics::balanceWarnsOnlyWhenLopsided()
+{
+    QVERIFY(fq::MuscleAdvice::balanceWarnings({}).isEmpty());
+    QVERIFY(fq::MuscleAdvice::balanceWarnings({{fq::Muscle::MiddleChest, 12.0}, {fq::Muscle::UpperLats, 10.0}}).isEmpty());
+
+    const QStringList warnings =
+        fq::MuscleAdvice::balanceWarnings({{fq::Muscle::MiddleChest, 20.0}, {fq::Muscle::UpperLats, 10.0}});
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY(warnings.front().contains("borst"));
+    QVERIFY(warnings.front().contains("rug"));
+
+    const QStringList missing = fq::MuscleAdvice::balanceWarnings({{fq::Muscle::FrontDeltoid, 5.0}});
+    QCOMPARE(missing.size(), 1);
+    QVERIFY(missing.front().contains("niet"));
+}
+
+// De uitleg heeft een "add:"-link per oefening, zodat de UI hem aan de workout kan toevoegen.
+void TstStatistics::adviceLinksExercisesToAdd()
+{
+    fq::MuscleInfo info;
+    info.load = 0.2;
+    info.sets = 4.0;
+    info.lastTrained = QDate(2026, 12, 30);
+    const QString html = fq::MuscleAdvice::html(fq::Muscle::MiddleChest, info, 1.0, QDate(2027, 1, 1));
+    QVERIFY(html.contains("weinig getraind"));
+    QVERIFY(html.contains("2 dagen geleden"));
+    QVERIFY(html.contains("4.0 sets per week"));
+    QVERIFY(html.contains("href=\"add:"));
 }
 
 QTEST_APPLESS_MAIN(TstStatistics)
