@@ -13,7 +13,8 @@ SOURCES += tst_achievements.cpp \
            ../../src/models/Set.cpp \
            ../../src/models/ExerciseDefinition.cpp \
            ../../src/exercises/Exercise.cpp \
-           ../../src/exercises/StrengthExercise.cpp
+           ../../src/exercises/StrengthExercise.cpp \
+           ../../src/exercises/CardioExercise.cpp
 
 HEADERS += ../../src/achievements/Achievements.h \
            ../../src/models/User.h

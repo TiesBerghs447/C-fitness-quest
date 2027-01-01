@@ -12,6 +12,7 @@ private slots:
     void loginWithCorrectPasswordEmitsSignal();
     void loginWithWrongPasswordFailsWithoutSignal();
     void logoutClearsCurrentUserAndEmitsSignal();
+    void removeCurrentUserDeletesOnlyThatAccount();
 };
 
 void TstUserManager::registerAddsUser()
@@ -76,5 +77,20 @@ void TstUserManager::logoutClearsCurrentUserAndEmitsSignal()
     QVERIFY(manager.getCurrentUser() == nullptr);
 }
 
+void TstUserManager::removeCurrentUserDeletesOnlyThatAccount()
+{
+    fq::UserManager manager;
+    manager.registerUser("ties", "geheim", 80.0, 180.0);
+    manager.registerUser("anna", "geheim", 60.0, 170.0);
+    QVERIFY(!manager.removeCurrentUser());   // niemand ingelogd: niets wissen
+    manager.login("ties", "geheim");
+
+    QVERIFY(manager.removeCurrentUser());
+
+    QVERIFY(manager.findUser("ties") == nullptr);
+    QVERIFY(manager.findUser("anna") != nullptr);
+    QVERIFY(manager.getCurrentUser() == nullptr);
+}
+
 QTEST_APPLESS_MAIN(TstUserManager)
-#include "tst_usermanager.moc"
+#include "tst_usermanager.moc"

@@ -59,7 +59,7 @@ void DashboardWidget::showUser(const User& user)
     xpBar->setFormat("%v / %m XP");
 
     workoutsLabel->setText(QString("Workouts: %1").arg(user.getWorkoutCount()));
-    streakLabel->setText(QString("Streak: %1 dagen").arg(user.getStreak()));
+    streakLabel->setText(QString(user.getStreak() == 1 ? "Streak: %1 week" : "Streak: %1 weken").arg(user.getStreak()));
 
     const size_t unlocked = Achievements::getUnlocked(user).size();
     const size_t total = Achievements::getAll(user).size();
@@ -78,4 +78,4 @@ void DashboardWidget::showUser(const User& user)
                                 .arg((*it)->getExerciseCount()));
     }
 }
-}
+}

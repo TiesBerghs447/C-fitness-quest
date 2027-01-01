@@ -15,11 +15,12 @@ class TstAchievements : public QObject
     Q_OBJECT
 private slots:
     void newUserHasNoAchievements();
-    void sevenDayStreakUnlocksStreakAchievement();
+    void fourWeekStreakUnlocksStreakAchievement();
     void levelFiveUnlocksLevelAchievement();
-    void sixDayStreakIsNotEnough();
+    void threeWeekStreakIsNotEnough();
     void getAllListsEveryAchievementWithStatus();
     void heavySetUnlocksHundredKgClub();
+    void bigThreeUnlocksThousandClub();
 };
 
 static bool contains(const std::vector<std::string>& list, const std::string& name)
@@ -33,11 +34,11 @@ void TstAchievements::newUserHasNoAchievements()
     QVERIFY(fq::Achievements::getUnlocked(user).empty());
 }
 
-void TstAchievements::sevenDayStreakUnlocksStreakAchievement()
+void TstAchievements::fourWeekStreakUnlocksStreakAchievement()
 {
     fq::User user("ties", "geheim", 80.0, 180.0);
-    user.setStreak(7);
-    QVERIFY(contains(fq::Achievements::getUnlocked(user), "7 day streak"));
+    user.setStreak(4);
+    QVERIFY(contains(fq::Achievements::getUnlocked(user), "4 week streak"));
 }
 
 void TstAchievements::levelFiveUnlocksLevelAchievement()
@@ -47,11 +48,11 @@ void TstAchievements::levelFiveUnlocksLevelAchievement()
     QVERIFY(contains(fq::Achievements::getUnlocked(user), "Level 5"));
 }
 
-void TstAchievements::sixDayStreakIsNotEnough()
+void TstAchievements::threeWeekStreakIsNotEnough()
 {
     fq::User user("ties", "geheim", 80.0, 180.0);
-    user.setStreak(6);
-    QVERIFY(!contains(fq::Achievements::getUnlocked(user), "7 day streak"));
+    user.setStreak(3);
+    QVERIFY(!contains(fq::Achievements::getUnlocked(user), "4 week streak"));
 }
 
 void TstAchievements::getAllListsEveryAchievementWithStatus()
@@ -83,6 +84,28 @@ void TstAchievements::heavySetUnlocksHundredKgClub()
     QVERIFY(contains(unlocked, "100 kg club"));
     QVERIFY(contains(unlocked, "First workout"));
     QVERIFY(!contains(unlocked, "Flexibel"));
+}
+
+// Squat + bankdrukken + deadlift: 150 + 120 + 184 = 454 kg is precies genoeg, 1 kg minder niet.
+void TstAchievements::bigThreeUnlocksThousandClub()
+{
+    const auto lift = [](const std::string& name, double kg) {
+        auto definition = std::make_shared<const fq::ExerciseDefinition>(
+            name, fq::ExerciseCategory::Chest, false, 0.0, true, "barbell", "");
+        auto exercise = std::make_shared<fq::StrengthExercise>(definition);
+        exercise->addSet(fq::Set(kg, 1));
+        return exercise;
+    };
+    for (const double deadlift : {183.0, 184.0})
+    {
+        fq::User user("ties", "geheim", 80.0, 180.0);
+        auto workout = std::make_shared<fq::Workout>(QDate::currentDate());
+        workout->addExercise(lift("Squat", 150.0));
+        workout->addExercise(lift("Bench Press", 120.0));
+        workout->addExercise(lift("Deadlift", deadlift));
+        user.addWorkout(workout);
+        QCOMPARE(contains(fq::Achievements::getUnlocked(user), "The 1000 Club"), deadlift == 184.0);
+    }
 }
 
 QTEST_APPLESS_MAIN(TstAchievements)

@@ -165,9 +165,9 @@ const std::vector<Rule>& rules()
         {"Level 20", "Bereik level 20", 20, [](const User& u, const Totals&) { return u.getLevel(); }},
 
         // Streak
-        {"3 day streak",  "Train 3 dagen op rij",  3,  [](const User& u, const Totals&) { return u.getStreak(); }},
-        {"7 day streak",  "Train 7 dagen op rij",  7,  [](const User& u, const Totals&) { return u.getStreak(); }},
-        {"30 day streak", "Train 30 dagen op rij", 30, [](const User& u, const Totals&) { return u.getStreak(); }},
+        {"4 week streak",  "Train 4 weken op rij",  4,  [](const User& u, const Totals&) { return u.getStreak(); }},
+        {"12 week streak", "Train 12 weken op rij", 12, [](const User& u, const Totals&) { return u.getStreak(); }},
+        {"26 week streak", "Train 26 weken op rij", 26, [](const User& u, const Totals&) { return u.getStreak(); }},
 
         // Sets, herhalingen en gewicht
         {"100 sets",       "Voltooi 100 sets",                    100,    [](const User&, const Totals& t) { return t.sets; }},
@@ -208,7 +208,7 @@ const std::vector<Rule>& rules()
         // Lange termijn
         {"1000 ton",       "Til in totaal 1.000.000 kg",          1000000, [](const User&, const Totals& t) { return static_cast<int>(t.volumeKg); }},
         {"Level 50",       "Bereik level 50",                     50,  [](const User& u, const Totals&) { return u.getLevel(); }},
-        {"100 day streak", "Train 100 dagen op rij",              100, [](const User& u, const Totals&) { return u.getStreak(); }}
+        {"52 week streak", "Train 52 weken (een jaar) op rij",    52,  [](const User& u, const Totals&) { return u.getStreak(); }}
     };
     return list;
 }

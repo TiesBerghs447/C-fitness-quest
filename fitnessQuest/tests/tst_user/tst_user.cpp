@@ -13,7 +13,7 @@ private slots:
     void hashIsNotThePlainPassword();
     void sameHashAndSaltRestoreTheAccount();
     void presetWithSameNameIsReplaced();
-    void streakFollowsWorkoutDays();
+    void streakFollowsWorkoutWeeks();
 };
 
 void TstUser::correctPasswordIsAccepted()
@@ -59,24 +59,28 @@ void TstUser::presetWithSameNameIsReplaced()
     QCOMPARE(user.getPresets()[0].getName(), std::string("Pull"));
 }
 
-// Issue #1: de streak moet meetellen met workouts op opeenvolgende dagen.
-void TstUser::streakFollowsWorkoutDays()
+// Issue #1: de streak moet meetellen met workouts. Hij telt weken op rij (maandag t/m zondag).
+void TstUser::streakFollowsWorkoutWeeks()
 {
     fq::User user("ties", "geheim", 80.0, 180.0);
     QCOMPARE(user.getStreak(), 0);
 
-    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));   // dinsdag
     QCOMPARE(user.getStreak(), 1);   // eerste workout
 
-    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 1)));
-    QCOMPARE(user.getStreak(), 1);   // zelfde dag telt niet dubbel
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 6)));   // zondag, dezelfde week
+    QCOMPARE(user.getStreak(), 1);
 
-    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 2)));
-    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 3)));
-    QCOMPARE(user.getStreak(), 3);   // drie dagen op rij
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 7)));   // maandag erna
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 20)));  // zondag van de week daarna
+    QCOMPARE(user.getStreak(), 3);
 
-    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 6)));
-    QCOMPARE(user.getStreak(), 1);   // dagen overgeslagen: opnieuw beginnen
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2026, 12, 21)));  // ook meteen de week erna
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2027, 1, 3)));    // over de jaargrens
+    QCOMPARE(user.getStreak(), 5);
+
+    user.addWorkout(std::make_shared<fq::Workout>(QDate(2027, 1, 18)));   // een week overgeslagen
+    QCOMPARE(user.getStreak(), 1);
 }
 
 QTEST_APPLESS_MAIN(TstUser)
